@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+case "$1" in
+  identity)
+    author=$(git var GIT_AUTHOR_IDENT)
+    committer=$(git var GIT_COMMITTER_IDENT)
+    emails=$(printf '%s\n' "$author" "$committer" | sed 's/^.*<//;s/>.*$//')
+    ;;
+  *) emails=$(git log --format='%ae%n%ce' "$1" --) ;;
+esac
+if [ -z "$emails" ] || printf '%s\n' "$emails" | grep -Ev '^([^@[:space:]]+@users\.noreply\.github\.com|noreply@github\.com)$' >/dev/null; then
+  echo 'Use a GitHub noreply address for both author and committer. See AGENTS.md.' >&2
+  exit 1
+fi
