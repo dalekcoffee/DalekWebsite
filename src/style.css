@@ -19,6 +19,7 @@ nav{color:#c6bab0}
 .copy{padding:48px 5%;width:56%}
 small{font:600 11px 'DM Sans Variable',sans-serif;text-transform:uppercase;letter-spacing:.19em}
 h1,h2,h3{font:600 clamp(54px,6.6vw,90px)/1 var(--serif);letter-spacing:-.045em;margin:10px 0 22px}
+.cafeOnly h1{font-size:clamp(40px,5vw,76px);text-wrap:balance}
 h2{font-size:37px;margin:34px 0 20px;letter-spacing:-.025em}
 h2 a{float:right;font:14px/40px 'DM Sans Variable',sans-serif;color:var(--gold)}
 h3{font-size:29px;margin:12px 0;letter-spacing:-.015em}

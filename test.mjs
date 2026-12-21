@@ -12,6 +12,7 @@ await p.goto(base+path)
 console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))
 assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
 if(!path){
+ assert.equal(await p.locator("h1:visible").innerText(),"Welcome to the Café")
  const accent=await p.locator(".primary").first().evaluate(el=>getComputedStyle(el).backgroundColor)
  const scenes=await p.locator('#scene option').evaluateAll(nodes=>nodes.map(n=>n.value))
  assert.equal(await p.inputValue('#scene'),'roast')

@@ -3,7 +3,7 @@ import Layout from '../Layout.astro'
 import '../media-shelf.css'
 const base=import.meta.env.BASE_URL
 ---
-<Layout title="Midnight Café">
+<Layout title="Welcome to the Café">
 <Fragment slot="head">
 <link rel="stylesheet" href={base+'oshi-timeline.css'}/>
 </Fragment>
@@ -13,7 +13,7 @@ document.documentElement.classList.toggle('profile',profile);
 </script>
 <div class="hero">
 <div class="copy">
-<div class="cafeOnly"><small>☾　Welcome to the</small><h1>Midnight <em>Café</em></h1>
+<div class="cafeOnly"><h1>Welcome to the <em>Café</em></h1>
 <p>I’m Dalek, your resident wolf boy VTuber. <br/>Grab a coffee and see what’s on tonight.</p></div>
 <div class="profileOnly"><small>✦　Wolf boy VTuber　 /　 He/Him</small><h1>Hi, I’m <em>Dalek.</em></h1>
 <p>I work in IT, build tools for VR creators and make videos in Resonite. Raised by cats, fueled by espresso.</p></div>
