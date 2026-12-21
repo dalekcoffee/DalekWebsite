@@ -18,7 +18,7 @@ const items=Object.entries(groups).flatMap(([category,g])=>collect(g).map(x=>({.
 <img loading="lazy" src={import.meta.env.BASE_URL+x.img} alt=""/>
 <small>{x.favorite?'★ ':''}{x.label||x.sub||x.category} {x.alt?'· Alt pick':''}</small>
 <h3>{x.name}</h3><p>{x.desc}</p>{x.note&&<p>{x.noteLabel} {x.note}</p>}
-{x.discontinued?'Discontinued':x.url&&<a href={x.url} rel="sponsored">View product ↗</a>}</article>)}</div>
+{x.discontinued?'Discontinued':x.url&&<a href={x.url} rel="sponsored">View product</a>}</article>)}</div>
 <script>
 const buttons=Array.from(document.querySelectorAll('button'))
 const search=document.querySelector('input')!

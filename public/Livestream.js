@@ -130,8 +130,6 @@
       '.ls-cta.no-anim{transition:none}',
       '.ls-cta:hover,.ls-cta:active{background:#141414;color:#fff}',
       '.ls-cta:focus-visible{outline:2px solid var(--brand,#fff);outline-offset:-2px}',
-      '.ls-cta-arrow{flex-shrink:0;color:rgba(255,255,255,.35);font-size:13px;transition:color .2s,transform .2s}',
-      '.ls-cta:hover .ls-cta-arrow{color:var(--brand,#fff);transform:translate(2px,-2px)}',
       '.ls-cta-icon{display:block;flex-shrink:0;width:18px;height:18px;background-color:rgba(255,255,255,.6);-webkit-mask:var(--mi) no-repeat center/contain;mask:var(--mi) no-repeat center/contain;transition:background-color .2s,transform .2s,filter .2s}',
       '.ls-cta:hover .ls-cta-icon{background-color:var(--brand,#fff);transform:scale(1.05)}',
       '.ls-cta-icon.failed{display:none}',
@@ -368,7 +366,7 @@
       a.href = it.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.style.setProperty('--brand', it.brand);
       a.setAttribute('aria-label', it.text);
-      a.innerHTML = it.icon + '<span class="ls-cta-text">' + it.text + '</span><span class="ls-cta-arrow" aria-hidden="true">↗</span>';
+      a.innerHTML = it.icon + '<span class="ls-cta-text">' + it.text + '</span>';
       ctaSlot.appendChild(a);
     });
 

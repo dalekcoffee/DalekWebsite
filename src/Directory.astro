@@ -18,10 +18,10 @@ const work=[
 <h2>{label}</h2><div class:list={['directory','group'+g]}>
 {ids.map(i=><a class="destination" style={'--ink:'+colors[i]} href={links[i].url}>
 {icons[i]?<svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i].path}/></svg>:<b aria-hidden="true">{({2:'☕',4:'◇',5:'✧',13:'▷',14:'✦',15:'?'})[i]}</b>}
-<div><strong>{links[i].name}</strong><span>{notes[i]}</span></div><i>↗</i></a>)}</div></section>)}
+<div><strong>{links[i].name}</strong><span>{notes[i]}</span></div></a>)}</div></section>)}
 </>:<>
 <p>My corner of Resonite, a few things I’ve built for other creators, and a detour into Palworld.</p>
 <div class="work">{projects.map((p,i)=><a href={p.url} style={'--ink:'+work[i][4]}>
 <div class="poster">{work[i][3]?<img src={import.meta.env.BASE_URL+'Carrd'+work[i][3]} alt=""/>:<code>&lt;UIX /&gt;</code>}</div>
-<div class="details"><small>{work[i][0]}</small><h3>{p.name}</h3><p>{work[i][1]}</p><strong>{work[i][2]} ↗</strong></div></a>)}</div>
+<div class="details"><small>{work[i][0]}</small><h3>{p.name}</h3><p>{work[i][1]}</p><strong>{work[i][2]}</strong></div></a>)}</div>
 </>}

@@ -90,13 +90,11 @@ body #hs-root #hs-wrapper{max-width:100%}
 .group1{grid-template-columns:repeat(4,1fr)}
 .destination,.work a{display:flex;align-items:center;gap:18px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);transition:transform .2s,border-color .2s}
 .destination :is(svg,b){width:26px;flex:none;fill:var(--ink);font-size:28px;color:var(--ink);text-align:center}
-.destination i{margin-left:auto;color:var(--ink)}
 .destination span{display:block;font-size:14px;color:#c9bfbb}
 .group0 .destination{padding:32px;background:linear-gradient(110deg,color-mix(in srgb,var(--ink) 16%,var(--panel)),var(--panel))}
 .group0 strong{font:600 30px var(--serif)}
 .group0 .destination:first-child{grid-row:span 3;flex-direction:column;align-items:start;justify-content:end;background:linear-gradient(0deg,#100c09 4%,#110e0977),url('/DalekWebsite/container04.jpg') center/cover}
 .group0 .destination:first-child strong{font-size:40px}
-.group0 .destination:first-child i{margin:0}
 .group2 a{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
 .work{margin-top:34px;grid-template-columns:repeat(6,1fr)}
 .work a{grid-column:span 2;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}

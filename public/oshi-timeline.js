@@ -355,7 +355,7 @@
     var bodyHtml = bodyText.indexOf('$[') !== -1
       ? '<div class="_nx">' +
           '<span class="_mfm-msg">Preview unavailable</span>' +
-          '<a href="' + BASE + '/notes/' + escapeHtml(note.id) + '" target="_blank" rel="noopener noreferrer" class="_cwb">View on Oshi.Social ↗</a>' +
+          '<a href="' + BASE + '/notes/' + escapeHtml(note.id) + '" target="_blank" rel="noopener noreferrer" class="_cwb">View on Oshi.Social</a>' +
         '</div>'
       : '<div class="_nx">' + bodyText + '</div>';
 
@@ -390,7 +390,7 @@
             '<span>↩ ' + (note.repliesCount || 0) + '</span>' +
             '<span>↺ ' + (note.renoteCount || 0) + '</span>' +
           '</div>' +
-          '<a href="' + BASE + '/notes/' + escapeHtml(note.id) + '" target="_blank" rel="noopener noreferrer" class="_op">View ↗</a>' +
+          '<a href="' + BASE + '/notes/' + escapeHtml(note.id) + '" target="_blank" rel="noopener noreferrer" class="_op">View</a>' +
         '</div>' +
       '</div></div></div>';
   }
@@ -567,7 +567,7 @@
     if (user.bannerUrl && /^https?:\/\//.test(user.bannerUrl))
       header.style.backgroundImage = 'url("' + user.bannerUrl.replace(/["'()\\]/g, '') + '")';
     header.innerHTML =
-      '<a href="' + BASE + '/@' + escapeHtml(user.username) + '" target="_blank" rel="noopener noreferrer" class="_bt">View on Oshi.Social ↗</a>' +
+      '<a href="' + BASE + '/@' + escapeHtml(user.username) + '" target="_blank" rel="noopener noreferrer" class="_bt">View on Oshi.Social</a>' +
       '<div class="_hc"><div class="_hl">' +
         '<img src="' + escapeHtml(user.avatarUrl) + '" class="_av">' +
         '<div class="_on">' + renderInline(user.name || user.username, user.emojis) + '</div>' +
