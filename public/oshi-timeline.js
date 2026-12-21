@@ -4,7 +4,7 @@
   /* ───────────────────────────── Config ──────────────────────────── */
   var USERNAME  = 'dalekcoffee';
   var BASE      = 'https://oshi.social';
-  var CSS_URL   = 'https://dalekcoffee.github.io/DalekCarrdSite/OshiTimeline/oshi-timeline.css';
+  var CSS_URL   = new URL('oshi-timeline.css',document.currentScript.src).href;
   var PAGE_SIZE = 10;
   var FRESH_MS  = 6 * 3600 * 1000;          // "new post" window: 6 hours
   var SEEN_KEY  = 'ofsSeen:' + USERNAME;    // localStorage: newest post ts this visitor has seen

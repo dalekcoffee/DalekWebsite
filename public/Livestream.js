@@ -239,7 +239,7 @@
 
   mount.innerHTML =
     '<div id="ls-card"' + (BEAM_ENABLED ? '' : ' class="ls-no-beam"') + '>' +
-      '<div class="ls-strip" id="ls-strip">' +
+      '<div class="ls-strip" id="ls-strip" role="button" tabindex="0" aria-expanded="false">' +
         '<div class="ls-strip-left">' +
           '<div class="ls-dot" id="ls-dot"></div>' +
           '<div class="ls-status" id="ls-status">Connecting…</div>' +
@@ -250,7 +250,7 @@
           '</svg>' +
         '</div>' +
       '</div>' +
-      '<div class="ls-body">' +
+      '<div class="ls-body" inert>' +
         '<div class="ls-banner">' + (BEAM_ENABLED ? 'Enjoy this stream, ad-free with Twitch chat! :3' : 'Enjoy the stream, chat with us on Twitch! :3') + '</div>' +
         '<div class="ls-embeds">' +
           '<div class="ls-main">' +
@@ -763,6 +763,8 @@
      90s poll re-asserting the same state never touches what's playing. */
   function applyOpenState(open) {
     var wasOpen = isOpen();
+    strip.setAttribute('aria-expanded',String(open));
+    card.querySelector('.ls-body').inert = !open;
     card.classList.toggle('ls-open', open);
     if (open) loadIframes();
     if (open === wasOpen) return;
@@ -773,10 +775,13 @@
     if (isLive !== currentlyLive) { userOverride = null; }
     currentlyLive = isLive;
     dot.className = isLive ? 'ls-dot ls-live' : 'ls-dot';
-    statusEl.textContent = isLive ? 'Live Now' : 'Livestream Offline';
+    statusEl.textContent = isLive ? 'Live now' : 'Stream offline';
     if (userOverride === null) { applyOpenState(isLive); }
   }
 
+  strip.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); strip.click(); }
+  });
   strip.addEventListener('click', function () {
     userOverride = !isOpen();
     applyOpenState(userOverride);

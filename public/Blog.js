@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var BASE  = 'https://dalekcoffee.github.io/DalekCarrdSite/Blog';
+  var BASE  = new URL('Blog',document.currentScript.src).href;
   var mount = document.getElementById('bl-root');
   var cache = {}; /* slug -> parsed entry data */
   var activeTag = null;

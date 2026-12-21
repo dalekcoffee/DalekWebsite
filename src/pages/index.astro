@@ -24,9 +24,20 @@ document.documentElement.classList.toggle('profile',profile);
 <div id="ls-root" data-beam="off" data-platforms="Twitch,TikTok"></div>
 <div class="profileOnly"><h2>Explore my work</h2>
 <div class="grid">{[['Projects','Tools for virtual worlds','projects'],['Social links','Where to find me','links'],['Café Stash','Coffee, merch & gear','stash']].map(([n,d,p])=><a class="tile" href={base+p+'/'}><small>{d}</small><h3>{n} ↗</h3></a>)}</div></div>
-<div class="pair">
-<section><h2><i>♫</i> On my shelf</h2><div id="dks-shelf"></div></section>
-<section><h2><i>✧</i> Café chatter <a href="https://oshi.social/@dalekcoffee">Oshi.social ↗</a></h2><div id="ofs-root"></div></section>
+<div class="feedPicker" role="group" aria-label="Show activity">
+<button aria-pressed="true" aria-controls="dks-shelf">♫　Media</button>
+<button aria-pressed="false" aria-controls="ofs-root">✦　Posts</button>
+</div>
+<script>
+const buttons=document.querySelectorAll('.feedPicker button')
+buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+  buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)))
+  document.querySelector('.feeds')?.classList.toggle('posts',index===1)
+}))
+</script>
+<div class="pair feeds">
+<section aria-label="Media shelf"><div id="dks-shelf"></div></section>
+<section aria-label="Fediverse"><div id="ofs-root"></div></section>
 </div>
 {['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'}></script>)}
 </Layout>

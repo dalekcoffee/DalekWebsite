@@ -1,0 +1,27 @@
+---
+import links from './Social.json'
+import projects from './Project.json'
+import {siDiscord,siTwitch,siMastodon,siKofi,siInstagram,siTiktok,siX,siBluesky,siYoutube,siThreads} from 'simple-icons'
+const icons=[siMastodon,siDiscord,null,siKofi,null,null,siTiktok,siX,siTwitch,siInstagram,siBluesky,siYoutube,siThreads]
+const notes=['Coffee thoughts, screenshots and little updates.','Come hang out with the café crowd.','Pull up a chair in my Resonite café.','Buy me a coffee','Things you can print','Browse my collection','Short clips','Posts & replies','Catch a stream and say hi in chat.','Photos','Quick updates','Videos & skits','Threads','Watch on Beam','Chat on Fluxer','Feeling curious?']
+const colors=['#ae98ff','#94a3ff','#f6c486','#ff9386','#db9bf7','#f1c689','#6bf3ed','#fff','#bc93ff','#ff99ae','#77bcff','#ff7c7c','#ddd','#7dcdc7','#a8adeb','#efb880']
+const work=[
+['Resonite','A channel for the little moments that make me love Resonite.','Watch Resomeow','ResomeowLogo.png','#ee94bd'],
+['Creator community','Free services for fellow VR creators. Find a home for your next project.','Explore the hub','OshiNetworkLogo.png','#a398ff'],
+['Creative tools','Build a UIX interface right in your browser. No install needed.','Open the builder','','#73d6bd'],
+['Palworld','Import your Palworld deck with Resopal.','Import a deck','ResopalLogo.svg','#fac482'],
+['Palworld','Keep track of your counts while you play.','Launch counter','PWCounterLogo.svg','#ff8275']]
+---
+{Astro.props.page==='links'?<>
+<p>Want to say hi? I’m a fan of small groups, quiet coffee and the occasional meow.</p>
+{[['Come hang out',[2,1,8,0]],['Around the web',[11,6,10,9,7,12,13,14]],['On the side',[3,4,5,15]]].map(([label,ids],g)=><section>
+<h2>{label}</h2><div class:list={['directory','group'+g]}>
+{ids.map(i=><a class="destination" style={'--ink:'+colors[i]} href={links[i].url}>
+{icons[i]?<svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i].path}/></svg>:<b aria-hidden="true">{({2:'☕',4:'◇',5:'✧',13:'▷',14:'✦',15:'?'})[i]}</b>}
+<div><strong>{links[i].name}</strong><span>{notes[i]}</span></div><i>↗</i></a>)}</div></section>)}
+</>:<>
+<p>My corner of Resonite, a few things I’ve built for other creators, and a detour into Palworld.</p>
+<div class="work">{projects.map((p,i)=><a href={p.url} style={'--ink:'+work[i][4]}>
+<div class="poster">{work[i][3]?<img src={import.meta.env.BASE_URL+'Carrd'+work[i][3]} alt=""/>:<code>&lt;UIX /&gt;</code>}</div>
+<div class="details"><small>{work[i][0]}</small><h3>{p.name}</h3><p>{work[i][1]}</p><strong>{work[i][2]} ↗</strong></div></a>)}</div>
+</>}

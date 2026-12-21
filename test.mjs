@@ -11,7 +11,14 @@ for(const path of ['','?view=profile','stash/','about/','links/','projects/']){
 await p.goto(base+path)
 console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))
 assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
-if(!path)await p.screenshot({path:'/tmp/home'+width+'.jpg'})
+if(!path){
+ if(width===375){await p.locator(".feedPicker button").last().click();assert(await p.locator("#ofs-root").isVisible());await p.locator(".feedPicker button").first().click()}
+ await p.locator('[data-choice=cyber]').click()
+ assert.equal(await p.locator('h1:visible').innerText().then(s=>s.toLowerCase()),'cyber café')
+ await p.locator('#ls-strip').press('Enter')
+ assert.equal(await p.locator('#ls-strip').getAttribute('aria-expanded'),'true')
+ await p.locator('[data-choice=gothic]').click()
+}
 if(path==='stash/'){
 await p.getByText('Merch',{exact:true}).first().click()
 assert.equal(await p.locator('article:visible').count(),1)
