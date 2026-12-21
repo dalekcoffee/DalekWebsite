@@ -13,11 +13,23 @@ console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluat
 assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
 if(!path){
  if(width===375){await p.locator(".feedPicker button").last().click();assert(await p.locator("#ofs-root").isVisible());await p.locator(".feedPicker button").first().click()}
- await p.locator('[data-choice=cyber]').click()
- assert.equal(await p.locator('h1:visible').innerText().then(s=>s.toLowerCase()),'cyber café')
+ await p.locator('[data-choice=velvet]').click()
+ assert.equal(await p.locator('h1:visible').innerText().then(s=>s.toLowerCase()),'velvet midnight')
+ await p.locator('#simulate').click()
+ assert(await p.locator('.demoStage').isVisible())
+ assert.equal(await p.locator('#ls-root iframe').count(),0)
+ await p.locator('#simulate').click()
+ assert.equal(await p.locator('#ls-strip').getAttribute('aria-expanded'),'false')
+ await p.locator('#rain').click()
+ await p.locator('#rain').click()
+ await p.locator('#brew').click()
+ assert.equal(await p.locator('.ls-vtab.active').evaluate(el=>getComputedStyle(el).borderRadius),'0px')
  await p.locator('#ls-strip').press('Enter')
  assert.equal(await p.locator('#ls-strip').getAttribute('aria-expanded'),'true')
- await p.locator('[data-choice=gothic]').click()
+ await p.locator("#simulate").click()
+ await p.locator(".demoStage button").click()
+ assert.equal(await p.locator("#ls-strip").getAttribute("aria-expanded"),"true")
+ await p.locator('[data-choice=midnight]').click()
 }
 if(path==='stash/'){
 await p.getByText('Merch',{exact:true}).first().click()

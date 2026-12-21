@@ -20,6 +20,12 @@ document.documentElement.classList.toggle('profile',profile);
 <p>I work in IT, build tools for VR creators and make videos in Resonite. Raised by cats, fueled by espresso.</p></div>
 <div class="actions"><a class="primary" href="https://discord.com/invite/h6JerzYnpY">Join Discord ↗</a><a href={base+'about/'}>About me　→</a></div>
 </div></div>
+<div class="counter">
+<button id="brew" title="Order a surprise coffee">☕　Brew me a cup</button>
+<span id="greeting" aria-live="polite"></span>
+<button id="rain" aria-pressed="false">☂　Rain sounds</button>
+<button id="simulate" aria-pressed="false">◉　Simulate live</button>
+</div>
 <div id="hs-root"></div>
 <div id="ls-root" data-beam="off" data-platforms="Twitch,TikTok"></div>
 <div class="profileOnly"><h2>Explore my work</h2>
@@ -40,4 +46,5 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
 <section aria-label="Fediverse"><div id="ofs-root"></div></section>
 </div>
 {['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'}></script>)}
+<script src="../cafe.ts"></script>
 </Layout>

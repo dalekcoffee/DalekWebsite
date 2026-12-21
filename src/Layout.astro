@@ -17,19 +17,19 @@ const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projec
   const requested=new URLSearchParams(location.search).get('theme')
   let theme=requested
   try {theme ||= localStorage.getItem('theme')} catch {}
-  if(!['gothic','cyber'].includes(theme)) theme='midnight'
+  if(!['velvet'].includes(theme)) theme='midnight'
   document.documentElement.dataset.theme=theme
   try {localStorage.setItem('theme',theme)} catch {}
 </script>
 <slot name="head"/>
 </head>
 <body>
-<header><a class="brand" href={base}><img src={base+'image02.png'} alt=""/>Dalek<span>.coffee</span></a>
+<header><a class="brand" href={base}><span class="steam" aria-hidden="true"></span><img src={base+'image02.png'} alt=""/>Dalek<span>.coffee</span></a>
 <nav>{nav.map(([label,path])=><a href={base+path} aria-current={Astro.url.pathname===base+path?'page':undefined}>{label}</a>)}</nav>
 <a class="outline" href="https://www.twitch.tv/dalekcoffee">Twitch ↗</a></header>
 <main>
 <div class="themes" aria-label="Site theme" role="group">
-{['Midnight Café','Gothic Espresso','Cyber Café'].map(name=><button data-choice={name.split(' ')[0].toLowerCase()}>{name}</button>)}
+{['Midnight Café','Velvet Midnight'].map(name=><button data-choice={name.split(' ')[0].toLowerCase()}>{name}</button>)}
 </div>
 <script is:inline>
   const choices=document.querySelectorAll('[data-choice]')

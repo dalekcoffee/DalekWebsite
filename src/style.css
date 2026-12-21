@@ -67,25 +67,8 @@ footer{font-size:12px}
 .themes{display:flex;justify-content:center;gap:6px;margin:-12px auto 24px}
 .themes button{padding:8px 14px;font-size:13px;background:transparent;color:#d1c8bf}
 .themes button:before{content:'';display:inline-block;border-radius:50%;width:8px;height:8px;background:#e4b885;margin-right:8px}
-[data-choice=gothic]:before{background:#f06585!important}
-[data-choice=cyber]:before{background:#ff332f!important}
+[data-choice=velvet]:before{background:#f06585!important}
 .themes [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:var(--panel)}
-[data-theme=gothic]{--gold:#ff879d;--panel:#1c0d15;--line:#502232}
-[data-theme=gothic] body{background:radial-gradient(ellipse at top,#2c0c18,transparent 740px),#090508}
-[data-theme=gothic] .hero{border-radius:70px 8px;border:4px double var(--line)}
-[data-theme=gothic] .hero:before{filter:sepia(1) hue-rotate(292deg) saturate(3)}
-[data-theme=gothic] h2:before{content:'❦ ';color:var(--gold)}
-[data-theme=gothic] .primary{background:#911837;color:white}
-[data-theme=cyber]{--gold:#ff645c;--panel:#141419;--line:#433033;--serif:'DM Sans Variable',sans-serif}
-[data-theme=cyber] body{background:linear-gradient(#ff635909 1px,transparent 1px),linear-gradient(90deg,#ff635909 1px,transparent 1px),#08090c;background-size:32px 32px}
-[data-theme=cyber] :is(.hero,.tile,.primary,.outline,.destination,.work a){border-radius:2px}
-[data-theme=cyber] .hero{box-shadow:inset 4px 0 var(--gold)}
-[data-theme=cyber] .hero:before{filter:sepia(1) hue-rotate(315deg) saturate(5)}
-[data-theme=cyber] :is(h1,h2,h3){font-weight:850;text-transform:uppercase}
-[data-theme=cyber] :is(small,nav,.themes button){font-family:monospace}
-[data-theme=cyber] h2{font-size:26px}
-[data-theme=cyber] h2:before{content:'// ';color:var(--gold)}
-[data-theme=cyber] .hero h1{font-size:clamp(32px,5vw,68px)}
 html:not([data-theme=midnight]) .hero:after{background:linear-gradient(90deg,var(--panel) 28%,transparent 86%)}
 body #hs-root #hs-container{zoom:1.15}
 body #hs-root #hs-wrapper{max-width:100%}
@@ -161,3 +144,69 @@ header{gap:7px}
 #dks-shelf .dks-title{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Midnight and its velvet accent */
+[data-theme=velvet]{--panel:#190f12;--line:#502c32;--gold:#efc593}
+[data-theme=velvet] body{background:radial-gradient(ellipse at 50% 0,#2b1119,transparent 720px),#0c0909}
+[data-theme=velvet] .hero{border:4px double #86504d;border-radius:26px 10px}
+[data-theme=velvet] .hero:before{filter:sepia(.64) hue-rotate(320deg)}
+[data-theme=velvet] .hero small:after{content:'　❦';color:#dc7885}
+[data-theme=velvet] .primary{background:#792437;color:#ffeddb;border-color:#b66771}
+[data-theme=velvet] .primary:hover{background:#933047}
+[data-theme=velvet] .hero em{text-shadow:0 0 32px #bf254d78}
+.primary,.outline,button,input,.switch,.switch a,#ls-root .ls-btn,#hs-root :is(#hs-status,#hs-activity){border-radius:8px}
+body #ls-root #ls-card :is(.ls-vtab,.ls-fs-btn,.ls-cta,.ls-theater-btn){border-radius:0;box-shadow:none}
+#ls-root #ls-card .ls-vtab.active{background:var(--panel);border-bottom:2px solid var(--gold)}
+#ls-root #ls-card .ls-vtab.active .vt-name{color:var(--gold)}
+#ls-root #ls-card :is(.ls-banner,.ls-platforms,.ls-chat-head,.ls-vtabs){background:var(--panel);color:#e8d6c5;border-color:var(--line);font-family:inherit}
+#ls-root .ls-vtab .vt-tip{display:none}
+#ls-root #ls-card .ls-vtab{font-family:inherit;font-size:14px}
+#ls-root .ls-btns .ls-btn{padding:9px 18px}
+body #ofs ._bt{background:#160e0ddb;color:var(--gold);border:1px solid var(--line);border-radius:7px}
+body #ofs ._lb{color:var(--gold);border-color:var(--line)}
+body #ofs :is(._nx,._nn,._on),body #dks-shelf :is(.dks-np-title,.dks-cond),body #bl-root #bl-card{font-family:'DM Sans Variable',sans-serif}
+body #bl-root #bl-card{--blog:var(--gold);--bg:var(--panel);--bg2:#201917;--b2:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#bl-root .bl-header-label{font:600 26px var(--serif);color:var(--gold);letter-spacing:0}
+.brand{position:relative}
+.steam{position:absolute;left:19px;top:-7px}
+.steam:before,.steam:after{content:'';position:absolute;width:6px;height:12px;border-left:1px solid var(--gold);border-radius:50%;animation:wisp 3s ease-out infinite}
+.steam:after{left:5px;animation-delay:-1.5s}
+@keyframes wisp{0%{opacity:0;transform:translateY(8px)}35%{opacity:.85}100%{opacity:0;transform:translate(4px,-10px) rotate(28deg)}}
+.counter{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.counter button{padding:8px 13px;font-size:13px}
+#greeting{margin-right:auto;color:#d3bca6;font:italic 600 21px var(--serif)}
+#simulate{border-color:#a55247;color:#ffb6a8}
+#simulate[aria-pressed=true]{color:white;background:#922e38}
+#simulate:disabled{display:none}
+.demoStage{display:none}
+#ls-card.demo .ls-body>:not(.demoStage){display:none}
+#ls-card.demo .demoStage{display:grid;justify-items:center;align-content:center;gap:14px;min-height:310px;text-align:center;padding:28px;background:linear-gradient(#1a0909aa,#150b0bf2),url('/DalekWebsite/container04.jpg') center/cover}
+.demoStage strong{font:600 clamp(40px,6vw,76px)/1 var(--serif)}
+.demoStage button{margin-top:8px}
+#ls-card,.hero,.outline{transition:box-shadow .65s,border-color .6s,background-color .6s}
+.onAir #ls-root #ls-card,.onAir .hero{border-color:#ab4844;box-shadow:0 0 42px #d431392e}
+.onAir #ls-root .ls-strip{background:linear-gradient(105deg,#601d25,var(--panel))}
+.onAir .outline{background:#8c2533;color:white;border-color:#d26a72}
+.onAir .hero:before{filter:sepia(.55) hue-rotate(315deg);animation:arrival .65s ease-out}
+.onAir .hero .copy:after{content:'●　ON AIR';display:block;font-weight:700;font-size:12px;color:#ff9386;letter-spacing:.18em;margin-top:12px}
+.onAir:has(.demo) .hero .copy:after{content:'●　ON AIR　/　PREVIEW'}
+@keyframes arrival{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-new(root){animation:arrival .28s ease-out}
+ ::view-transition-old(root){animation-duration:.18s}
+ .hero:before{transition:filter .6s}
+}
+@media(max-width:800px){
+ .counter{justify-content:center;gap:6px}
+ #greeting{order:-1;text-align:center;width:100%}
+ .counter button{font-size:12px;padding:9px}
+}
+@media(max-width:440px){
+ .counter button{flex:1;padding:8px 4px}
+ #simulate{flex-basis:100%}
+}
+body:has(#ls-card.demo) #hs-root #hs-status{display:none}
+body:has(#ls-card.demo) #hs-clock:after{content:'　● LIVE PREVIEW';color:#ff9386}
+#ls-card.demo .demoStage{background:radial-gradient(ellipse at top,#50232c,transparent 75%),#130d0b}
+#ls-card.demo .demoStage:before{content:'';width:62px;height:62px;background:url('/DalekWebsite/image02.png') center/contain no-repeat}
