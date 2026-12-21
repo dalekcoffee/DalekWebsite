@@ -1,0 +1,154 @@
+/* Midnight Café · Dalek’s Shelf */
+#dks-shelf{--dks-accent:var(--gold);--dks-card:var(--panel);--dks-border:var(--line);--dks-tile:var(--muted);--muted:var(--muted);container-type:inline-size;width:100%}
+.dks-card{max-width:720px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;line-height:1.4;scrollbar-color:var(--muted) transparent;scrollbar-width:thin}
+.dks-card *{scrollbar-width:thin}
+.dks-card :focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* ── Header ── */
+.dks-header{flex-wrap:wrap;gap:6px;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--dks-border)}
+.dks-title,.dks-sec-label{font:600 26px/1.15 var(--serif);color:var(--gold)}
+.dks-src,.dks-np-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.dks-src-link{color:inherit;text-decoration:none;transition:color .12s}
+.dks-src-link:hover,.dks-src-link:focus-visible{color:inherit}
+.dks-src-link:focus-visible{outline:1px solid var(--dks-accent);outline-offset:1px}
+
+/* ── Now Playing ── */
+.dks-np{border-bottom:1px solid var(--dks-border)}
+.dks-np-head{width:100%;border:0;background:none;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;cursor:pointer}
+.dks-np.idle .dks-np-head{cursor:default;padding:13px 18px}
+.dks-np-left{display:flex;align-items:center;gap:8px;min-width:0}
+.dks-np-dot{width:7px;height:7px;border-radius:50%;background:var(--dks-accent);animation:dksPulse 1.6s ease-in-out infinite;flex:0 0 auto}
+.dks-np.idle .dks-np-dot{background:var(--muted);animation:none}
+@keyframes dksPulse{0%,100%{opacity:1}50%{opacity:.3}}
+.dks-np-sub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dks-np-chev{color:var(--gold)}
+.dks-np-body{display:none;padding:0 18px 16px}
+.dks-np-body.open{display:block}
+.dks-np-grid{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
+.dks-np-title{font-weight:650;font-size:18px;overflow-wrap:anywhere}
+.dks-np-artist{font-size:14px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.dks-np-btns{margin-top:11px}
+
+/* ── Hatch art tiles (placeholder for missing art; img overlays when loaded) ── */
+.dks-tile{border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,rgba(255,255,255,0.03) 0 5px,transparent 5px 10px),var(--dks-tile);border:1px solid rgba(255,255,255,0.07);font-weight:700;color:rgba(255,255,255,0.26);overflow:hidden;flex:0 0 auto}
+.dks-tile-64{width:64px;height:64px;font-size:18px}
+.dks-tile-60{width:60px;height:60px;font-size:17px}
+.dks-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+
+/* ── Sections ── */
+.dks-section{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.dks-section:last-child{border-bottom:0}
+.dks-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dks-sec-label{font-size:22px}
+.dks-tabs,.dks-filters{display:flex;flex-wrap:wrap;gap:4px}
+.dks-filters{margin-bottom:12px}
+.dks-tab,.dks-chip,.dks-btn{font:600 13px/1.3 'DM Sans Variable',sans-serif;color:var(--muted);background:transparent;padding:7px 9px;border:1px solid transparent;border-radius:8px;transition:background .15s,color .15s,border-color .15s}
+.dks-chip,.dks-btn{background:#201b16;border-color:#493b2e}
+.dks-tab:is(.active,:hover),.dks-chip:is(.active,:hover),.dks-btn:hover{background:#32261c;color:var(--gold);border-color:#896842}
+
+/* Top listens */
+.dks-list{max-height:468px;overflow-y:auto;scrollbar-gutter:stable;padding-right:4px}
+.dks-list details{border-bottom:1px solid var(--line)}
+.dks-list details:last-child{border:0}
+.dks-row{border-radius:8px;display:grid;grid-template-columns:24px 56px minmax(0,1fr) auto 12px;gap:12px;align-items:center;padding:10px 2px;font-variant-numeric:tabular-nums}
+.dks-row .dks-tile{width:56px;height:56px}
+summary.dks-row{cursor:pointer;list-style:none}
+.dks-row::-webkit-details-marker{display:none}
+summary.dks-row::after{content:'';width:6px;height:6px;border:solid var(--gold);border-width:0 1px 1px 0;transform:rotate(45deg)}
+details[open] .dks-row::after{transform:rotate(225deg)}
+.dks-rank{font:600 20px var(--serif);color:var(--muted);text-align:center}
+.dks-row-title,.dks-row-artist{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details[open] :is(.dks-row-title,.dks-row-artist){white-space:normal;overflow-wrap:anywhere}
+.dks-row-title{font-size:16px;font-weight:650}
+.dks-row:hover .dks-row-title,.dks-plays{color:var(--gold)}
+.dks-row-artist{color:var(--muted);font-size:14px;margin-top:3px}
+.dks-row-btns{padding:0 0 12px 104px}
+.dks-plays{text-align:right;font-weight:600}
+.dks-plays span{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+
+/* ── Poster strips (Currently Watching / Favorites) ── */
+.dks-strip{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;min-height:186px}
+.dks-poster-wrap{min-width:0;overflow-wrap:anywhere;flex:0 0 104px;cursor:pointer}
+.dks-poster,.dks-seemore-box,.dks-detail,.dks-prompt{border-radius:8px}
+.dks-poster{position:relative;width:104px;height:146px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,rgba(255,255,255,0.03) 0 6px,transparent 6px 12px),var(--dks-tile);border:1px solid rgba(255,255,255,0.08);font-weight:700;font-size:32px;color:rgba(255,255,255,0.24);overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease}
+.dks-poster.ring{border-color:var(--dks-accent);box-shadow:inset 0 0 0 1px var(--dks-accent)}
+.dks-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.dks-poster-ol{position:absolute;left:0;right:0;bottom:0;padding:7px 8px;background:linear-gradient(to top,rgba(8,8,10,0.94),transparent);z-index:2}
+.dks-ol-row{flex-wrap:wrap;display:flex;justify-content:space-between;margin-bottom:4px}
+.dks-ol-ep{font-size:11px;color:#f7ecdc}
+.dks-ol-pct{font-size:11px;color:var(--dks-accent)}
+.dks-bar{height:3px;background:rgba(255,255,255,0.16)}
+.dks-bar-fill{height:100%;width:0%;background:var(--dks-accent);transition:width .28s ease}
+.dks-badge{border-bottom-right-radius:7px;position:absolute;top:0;left:0;background:var(--dks-card);border:1px solid var(--dks-accent);font-weight:700;font-size:13px;color:var(--dks-accent);padding:1px 6px;z-index:2}
+.dks-poster-title{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.3;min-height:24px}
+
+/* ── "See more" tile (Recent → full Trakt history) ── */
+.dks-seemore-box{width:104px;height:146px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--dks-tile);border:1px dashed rgba(255,255,255,0.14);color:var(--muted);text-decoration:none;transition:border-color .2s ease,color .2s ease}
+.dks-seemore-box:hover,.dks-seemore-box:focus-visible{border-color:var(--dks-accent);color:inherit;outline:none}
+.dks-seemore-arrow{font-weight:700;font-size:30px;line-height:1}
+.dks-seemore-txt{font-size:13px;}
+
+/* ── Detail zone (caret + prompt + panel) ── */
+.dks-zone{position:relative;min-height:104px;margin-top:12px}
+.dks-caret{position:absolute;top:-7px;left:45px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:7px solid var(--dks-accent);transition:left .28s ease;z-index:2}
+.dks-prompt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,0.09);transition:opacity .28s ease;opacity:1}
+.dks-prompt span{font-size:13px;color:var(--muted);text-align:center;padding:0 12px}
+.dks-detail{display:none;overflow-wrap:anywhere;padding:13px 15px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);transition:opacity .28s ease;opacity:0;pointer-events:none}
+.dks-zone.live .dks-prompt{opacity:0}
+.dks-zone.live .dks-detail{display:block;opacity:1;pointer-events:auto}
+.dks-zone.live .dks-caret{display:block}
+.dks-zone .dks-caret{display:none}
+.dks-d-row1{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.dks-d-title{font-weight:600;font-size:18px;color:inherit;line-height:1.3;overflow-wrap:anywhere}
+.dks-d-ep{font-size:11px;color:var(--dks-accent);white-space:nowrap}
+.dks-d-score{font-weight:700;font-size:18px;color:var(--dks-accent);white-space:nowrap}
+.dks-d-score small{font-size:11px;color:var(--muted);font-weight:700}
+.dks-d-bar{height:3px;background:rgba(255,255,255,0.08);margin-bottom:11px}
+.dks-d-meta-row{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.dks-d-meta{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dks-d-meta.fav{margin-bottom:8px;white-space:normal}
+.dks-d-note{font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:7px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dks-d-notedate{font-size:13px;color:var(--muted);margin-bottom:9px}
+/* Spoiler-marked reviews (Trakt "contains spoilers" or inline [spoiler] tags)
+   render blurred and unreadable until clicked; keyboard reachable via role=button */
+.dks-spoiler{filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none;transition:filter .25s ease}
+.dks-spoiler:not(.revealed):hover{filter:blur(5px)}
+.dks-spoiler.revealed{filter:none;cursor:auto;user-select:text;-webkit-user-select:text}
+.dks-spoiler:focus-visible{outline:1px solid var(--dks-accent);outline-offset:2px}
+.dks-spoiler-hint{font-size:13px;color:var(--dks-accent);opacity:.75;margin-bottom:7px}
+/* Favorites zone carries up to 4 lines of note text + spoiler hint + review date */
+#dks-fav-zone{min-height:214px}
+/* Score on Simkl's 1-10 scale: the value carries the accent, the "/10" sits
+   back so the number reads first at a glance */
+.dks-d-score .dks-score-val{color:var(--dks-accent)}
+.dks-d-score .dks-score-max{font-size:11px;color:var(--muted);margin-left:1px}
+
+/* ── Platform buttons ── */
+.dks-btns{display:flex;flex-wrap:wrap;gap:6px}
+.dks-btn{display:inline-flex;align-items:center;gap:6px;color:#f7ecdc}
+.dks-btn img{width:14px;height:14px}
+
+/* ── Loading placeholders (skeleton keeps the card full-size pre-data) ── */
+.dks-ph-line{height:10px;background:rgba(255,255,255,0.05)}
+.dks-ph-line.sub{height:7px;background:rgba(255,255,255,0.035);margin-top:7px}
+
+/* ── Empty state ── */
+.dks-empty{font-size:13px;color:var(--muted);padding:18px 0;text-align:center}
+.dks-hide{display:none !important}
+
+@container (max-width:450px){
+  .dks-section,.dks-header,.dks-np-head,.dks-np-body{padding-inline:12px}
+  .dks-title{font-size:23px}
+  .dks-tab,.dks-chip,.dks-btn{padding:7px;font-size:12px}
+  .dks-row{grid-template-columns:18px 44px minmax(0,1fr) auto 10px;gap:7px}
+  .dks-row .dks-tile{width:44px;height:44px}
+  .dks-row-btns{padding-left:0}
+  .dks-row-title{font-size:15px}
+  .dks-row-artist{font-size:13px}
+}
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce){
+  .dks-np-dot{animation:none}
+  .dks-caret,.dks-prompt,.dks-detail,.dks-bar-fill,.dks-row-btns,.dks-poster,.dks-btn,.dks-tab,.dks-np-body,.dks-detail .dks-btns,.dks-chip,.dks-spoiler{transition:none}
+}

@@ -46,9 +46,8 @@ body #hs-root #hs-wrapper{flex-direction:row;flex-wrap:wrap;justify-content:cent
 #hs-root :is(#hs-clock,.hs-row){width:auto;margin:0;flex-wrap:wrap}
 #hs-root :is(#hs-status,#hs-activity){background:transparent;box-shadow:none;border-width:1px;font-size:11px}
 body #ofs{--a:var(--gold);--b:var(--panel)}
-body #ofs #_c,body .dks-card{border:1px solid var(--line);border-radius:16px}
+body #ofs #_c{border:1px solid var(--line);border-radius:16px}
 body #ofs #_c{height:820px}
-body #dks-shelf{--dks-accent:var(--gold);--dks-card:var(--panel);--dks-tile:#211e1b}
 @media(max-width:800px){
 header{flex-wrap:wrap;gap:16px;margin-bottom:0}
 nav{order:3;width:100%;justify-content:space-between;gap:4px;font-size:13px}
@@ -113,12 +112,6 @@ body #hs-root #hs-wrapper{max-width:100%}
 body #ofs #_c{font-family:'DM Sans Variable',sans-serif;font-size:16px}
 body #ofs ._hd{min-height:150px}
 body #ofs ._fb{scrollbar-color:var(--line) transparent}
-#dks-shelf .dks-card{overflow:hidden}
-#dks-shelf .dks-title{font:600 26px var(--serif);text-transform:none;letter-spacing:-.02em;color:var(--gold)}
-#dks-shelf .dks-header{flex-wrap:wrap;gap:6px}
-#dks-shelf :is(.dks-sec-label,.dks-tab,.dks-np-label,.dks-src,.dks-np-sub){font:600 11px 'DM Sans Variable',sans-serif;letter-spacing:.07em;color:#c4bcb5}
-#dks-shelf :is(.dks-tab.active,.dks-sec-label){color:var(--gold)}
-#dks-shelf .dks-tile{border-radius:8px}
 @media(max-width:800px){
 .feedPicker{display:flex;gap:8px;margin:20px 0 12px}
 .feedPicker button{flex:1}
@@ -127,8 +120,6 @@ body #ofs ._fb{scrollbar-color:var(--line) transparent}
 body #ofs #_c{height:80svh}
 nav a{padding:9px 0}
 header{gap:7px}
-#dks-shelf .dks-tab{padding:9px 5px}
-#dks-shelf .dks-title{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
@@ -142,7 +133,7 @@ body #ls-root #ls-card :is(.ls-vtab,.ls-fs-btn,.ls-cta,.ls-theater-btn){border-r
 #ls-root .ls-btns .ls-btn{padding:9px 18px}
 body #ofs ._bt{background:#160e0ddb;color:var(--gold);border:1px solid var(--line);border-radius:7px}
 body #ofs ._lb{color:var(--gold);border-color:var(--line)}
-body #ofs :is(._nx,._nn,._on),body #dks-shelf :is(.dks-np-title,.dks-cond),body #bl-root #bl-card{font-family:'DM Sans Variable',sans-serif}
+body #ofs :is(._nx,._nn,._on),body #bl-root #bl-card{font-family:'DM Sans Variable',sans-serif}
 body #bl-root #bl-card{--blog:var(--gold);--bg:var(--panel);--bg2:#201917;--b2:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 #bl-root .bl-header-label{font:600 26px var(--serif);color:var(--gold);letter-spacing:0}
 .brand{position:relative}

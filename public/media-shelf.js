@@ -61,23 +61,13 @@
   /* ?trakt= kept as an alias so old bookmarked sandbox URLs still work */
   if (qp('feed') || qp('trakt')) N8N_MEDIA_FEED_WEBHOOK = qp('feed') || qp('trakt');
   if (qp('music')) { N8N_NP_WEBHOOK = qp('music'); N8N_STATS_WEBHOOK = qp('music'); }
-  /* preview an accent from the design palette, e.g. ?accent=%23caa27a */
-  if (qp('accent')) { try { document.documentElement.style.setProperty('--dks-accent', qp('accent')); } catch (e) {} }
-
-  /* ─── Platform button sets (design: PlatformButtons.dc.html) ─────────────────
-   * Brand icons come pre-tinted in the resting gray from simpleicons (same CDN
-   * the production music embed uses); on hover a filter pushes them to white,
-   * or to black for the light brands (Genius, IMDb).
-   */
-  var ICO_REST  = '9a9aa0';
-  var TO_WHITE  = 'brightness(0) invert(1)';
-  var TO_BLACK  = 'brightness(0)';
+  var ICO_REST = 'f7ecdc';
 
   var MUSIC_BRANDS = [
-    { label: 'YouTube',    icon: 'youtube',    bb: '#FF0000', bt: '#ffffff', bi: TO_WHITE, url: 'https://www.youtube.com/results?search_query=' },
-    { label: 'Spotify',    icon: 'spotify',    bb: '#1DB954', bt: '#ffffff', bi: TO_WHITE, url: 'https://open.spotify.com/search/' },
-    { label: 'SoundCloud', icon: 'soundcloud', bb: '#FF5500', bt: '#ffffff', bi: TO_WHITE, url: 'https://soundcloud.com/search?q=' },
-    { label: 'Genius',     icon: 'genius',     bb: '#FFE24B', bt: '#000000', bi: TO_BLACK, url: 'https://genius.com/search?q=' }
+    { label: 'YouTube',    icon: 'youtube',    url: 'https://www.youtube.com/results?search_query=' },
+    { label: 'Spotify',    icon: 'spotify',    url: 'https://open.spotify.com/search/' },
+    { label: 'SoundCloud', icon: 'soundcloud', url: 'https://soundcloud.com/search?q=' },
+    { label: 'Genius',     icon: 'genius',     url: 'https://genius.com/search?q=' }
   ];
 
   /* ─── URL guard for values that come from a feed ─────────────────────────
@@ -104,14 +94,11 @@
   function mediaBrandDefs(item) {
     var q = encodeURIComponent(item.title || '');
     var defs = [
-      { label: 'YouTube', icon: 'youtube', bb: '#FF0000', bt: '#ffffff', bi: TO_WHITE, href: 'https://www.youtube.com/results?search_query=' + q },
-      { label: 'IMDb',    icon: 'imdb',    bb: '#F5C518', bt: '#000000', bi: TO_BLACK, href: safeUrl(item.imdbUrl, ['imdb.com']) || ('https://www.imdb.com/find/?q=' + q) },
-      /* Simkl's simple-icons glyph is a flat monochrome mark; the chip uses a
-         near-black ground rather than a brand hex - confirm against Simkl's
-         current brand color before this ships to production. */
-      { label: 'Simkl',   icon: 'simkl',   bb: '#111827', bt: '#ffffff', bi: TO_WHITE, href: safeUrl(item.simklUrl, ['simkl.com']) || ('https://simkl.com/search/?q=' + q) }
+      { label: 'YouTube', icon: 'youtube', href: 'https://www.youtube.com/results?search_query=' + q },
+      { label: 'IMDb',    icon: 'imdb',    href: safeUrl(item.imdbUrl, ['imdb.com']) || ('https://www.imdb.com/find/?q=' + q) },
+      { label: 'Simkl',   icon: 'simkl',   href: safeUrl(item.simklUrl, ['simkl.com']) || ('https://simkl.com/search/?q=' + q) }
     ];
-    if (item.isAnime) defs.push({ label: 'Crunchyroll', icon: 'crunchyroll', bb: '#F47521', bt: '#ffffff', bi: TO_WHITE, href: 'https://www.crunchyroll.com/search?q=' + q });
+    if (item.isAnime) defs.push({ label: 'Crunchyroll', icon: 'crunchyroll', href: 'https://www.crunchyroll.com/search?q=' + q });
     return defs;
   }
 
@@ -122,9 +109,6 @@
       if (!safeUrl(d.href)) continue;
       var a = document.createElement('a');
       a.className = 'dks-btn';
-      a.style.setProperty('--bb', d.bb);
-      a.style.setProperty('--bt', d.bt);
-      a.style.setProperty('--bi', d.bi);
       a.href = d.href;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -146,7 +130,7 @@
   function musicBtnDefs(track, artist) {
     var q = encodeURIComponent(track + ' ' + artist);
     return MUSIC_BRANDS.map(function (b) {
-      return { label: b.label, icon: b.icon, bb: b.bb, bt: b.bt, bi: b.bi, href: b.url + q };
+      return { label: b.label, icon: b.icon, href: b.url + q };
     });
   }
 
@@ -392,7 +376,7 @@
   var VIDEO_SECTIONS_HTML =
       '<div class="dks-section">' +
         '<div class="dks-sec-head">' +
-          '<span class="dks-sec-label">▤ On Screen</span>' +
+          '<span class="dks-sec-label">On screen</span>' +
           '<div class="dks-tabs" id="dks-watch-tabs">' +
             '<button class="dks-tab active" data-r="watching">Watching</button>' +
             '<button class="dks-tab" data-r="recent">Recent</button>' +
@@ -407,7 +391,7 @@
       '</div>' +
       '<div class="dks-section">' +
         '<div class="dks-sec-head">' +
-          '<span class="dks-sec-label">★ Ratings &amp; Reviews</span>' +
+          '<span class="dks-sec-label">Ratings &amp; reviews</span>' +
           '<div class="dks-tabs" id="dks-fav-tabs">' +
             '<button class="dks-tab active" data-r="favorites">Favorites</button>' +
             '<button class="dks-tab" data-r="toprated">Top Rated</button>' +
@@ -440,14 +424,14 @@
         '</span>' +
       '</div>' +
       '<div class="dks-np idle" id="dks-np">' +
-        '<div class="dks-np-head" id="dks-np-head">' +
-          '<div class="dks-np-left">' +
+        '<button type="button" disabled aria-controls="dks-np-body" class="dks-np-head" id="dks-np-head">' +
+          '<span class="dks-np-left">' +
             '<span class="dks-np-dot"></span>' +
             '<span class="dks-np-label" id="dks-np-label">Nothing Playing</span>' +
             '<span class="dks-np-sub dks-hide" id="dks-np-sub"></span>' +
-          '</div>' +
+          '</span>' +
           '<span class="dks-np-chev dks-hide" id="dks-np-chev">▾</span>' +
-        '</div>' +
+        '</button>' +
         '<div class="dks-np-body" id="dks-np-body">' +
           '<div class="dks-np-grid">' +
             '<div class="dks-tile dks-tile-64" id="dks-np-tile"><span id="dks-np-code"></span><img id="dks-np-img" alt=""></div>' +
@@ -461,7 +445,7 @@
       '</div>' +
       '<div class="dks-section">' +
         '<div class="dks-sec-head">' +
-          '<span class="dks-sec-label">♪ Top Listens</span>' +
+          '<span class="dks-sec-label">Top listens</span>' +
           '<div class="dks-tabs" id="dks-tabs">' +
             '<button class="dks-tab" data-r="this_month">Month</button>' +
             '<button class="dks-tab active" data-r="this_year">Year</button>' +
@@ -550,6 +534,8 @@
     var sub = el('dks-np-sub');
     var chev = el('dks-np-chev');
     var body = el('dks-np-body');
+    el('dks-np-head').disabled = !mode;
+    el('dks-np-head').setAttribute('aria-expanded', String(!!mode && npOpen));
     if (!mode) {
       np.classList.add('idle');
       el('dks-np-label').textContent = 'Nothing Playing';
@@ -710,30 +696,35 @@
     var artist = meta.artist_name || 'Unknown';
     var album = meta.release_name || '';
 
-    var row = document.createElement('div'); row.className = 'dks-row';
+    var entry = document.createElement('details');
+    var row = document.createElement('summary'); row.className = 'dks-row';
 
-    var rank = document.createElement('div'); rank.className = 'dks-rank'; rank.textContent = idx + 1;
+    var rank = document.createElement('span'); rank.className = 'dks-rank'; rank.textContent = idx + 1;
 
-    var tile = document.createElement('div'); tile.className = 'dks-tile dks-tile-60';
+    var tile = document.createElement('span'); tile.className = 'dks-tile dks-tile-60';
     var code = document.createElement('span'); code.textContent = codeFor(name);
     var img = document.createElement('img'); img.alt = '';
     tile.appendChild(code); tile.appendChild(img);
 
-    var info = document.createElement('div'); info.className = 'dks-row-info';
-    var title = document.createElement('div'); title.className = 'dks-row-title'; title.textContent = name;
-    var art = document.createElement('div'); art.className = 'dks-row-artist'; art.textContent = artist;
-    var btns = document.createElement('div'); btns.className = 'dks-row-btns dks-btns';
+    var info = document.createElement('span'); info.className = 'dks-row-info';
+    var title = document.createElement('span'); title.className = 'dks-row-title'; title.textContent = name;
+    var art = document.createElement('span'); art.className = 'dks-row-artist'; art.textContent = artist;
+    var btns = document.createElement('span'); btns.className = 'dks-row-btns dks-btns';
     fillBtns(btns, musicBtnDefs(name, artist));
-    info.appendChild(title); info.appendChild(art); info.appendChild(btns);
+    info.appendChild(title); info.appendChild(art);
 
-    var plays = document.createElement('div'); plays.className = 'dks-plays';
+    var plays = document.createElement('span'); plays.className = 'dks-plays';
     plays.textContent = t.listen_count || '0';
+    var unit = document.createElement('span');
+    unit.textContent = Number(t.listen_count) === 1 ? 'play' : 'plays';
+    plays.appendChild(unit);
 
     row.appendChild(rank); row.appendChild(tile); row.appendChild(info); row.appendChild(plays);
 
+    entry.appendChild(row); entry.appendChild(btns);
     var coverInfo = getCoverInfo(t);
     setTimeout(function () { loadCoverArt(img, artist, name, album, coverInfo); }, idx * 80);
-    return row;
+    return entry;
   }
 
   function renderMusic(tracks, range) {
@@ -1081,6 +1072,15 @@
       title.textContent = e.title;
 
       wrap.appendChild(poster); wrap.appendChild(title);
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'button');
+      wrap.setAttribute('aria-label', e.title);
+      wrap.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectPoster(kind, i);
+        }
+      });
       wrap.addEventListener('mouseenter', function () { selectPoster(kind, i); });
       wrap.addEventListener('click', function () { selectPoster(kind, i); }); /* touch */
       strip.appendChild(wrap);
@@ -1151,7 +1151,7 @@
     });
   }
 
-  /* ▤ On Screen → Watching | Recent, and ★ Best Of → Favorites | Top Rated */
+  /* On screen → Watching | Recent, and ★ Best Of → Favorites | Top Rated */
   if (VIDEO_ENABLED) {
     bindStripTabs('dks-watch-tabs', 'watch');
     bindStripTabs('dks-fav-tabs', 'fav');

@@ -1,10 +1,10 @@
 ---
 import Layout from '../Layout.astro'
+import '../media-shelf.css'
 const base=import.meta.env.BASE_URL
 ---
 <Layout title="Midnight Café">
 <Fragment slot="head">
-<link rel="stylesheet" href={base+'media-shelf.css'}/>
 <link rel="stylesheet" href={base+'oshi-timeline.css'}/>
 </Fragment>
 <script is:inline>
@@ -43,6 +43,6 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
 <section aria-label="Media shelf"><div id="dks-shelf"></div></section>
 <section aria-label="Fediverse"><div id="ofs-root"></div></section>
 </div>
-{['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'}></script>)}
+{['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'+(file==='media-shelf'?'?v=midnight-1':'')}></script>)}
 <script src="../cafe.ts"></script>
 </Layout>
