@@ -11,9 +11,29 @@
  <label data-mode="season" hidden>Season
   <select id="season"><option value="auto">Automatic</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select>
  </label>
- <label>Background
-  <select id="scene"><option value="glow">Soft glow</option><option value="city">City lights</option></select>
- </label>
+ <div class="scenes">
+  <label for="scene">Background</label>
+  <button type="button" data-step="-1" aria-label="Previous background">‹</button>
+  <select id="scene">
+    <option value="dalek">Dalek’s café</option>
+    <option value="terrace">Café terrace</option>
+    <option value="window">Window table</option>
+    <option value="sign">Corner café</option>
+    <option value="pour">Pour-over bar</option>
+    <option value="roast">Coffee roastery</option>
+    <option value="beans">Espresso beans</option>
+    <option value="jazz">Jazz lounge</option>
+    <option value="city">City lights</option>
+    <option value="neon">Neon alley</option>
+    <option value="avenue">Downtown avenue</option>
+    <option value="summit">Starlit peaks</option>
+    <option value="valley">Highland sunrise</option>
+    <option value="forest">Woodland trail</option>
+    <option value="waves">Open water</option>
+    <option value="glow">Soft glow</option>
+  </select>
+  <button type="button" data-step="1" aria-label="Next background">›</button>
+ </div>
  <span id="conditions" role="status"></span>
  <a href="https://open-meteo.com/" data-mode="weather" hidden>Open-Meteo</a>
 </div>
@@ -26,27 +46,28 @@
 /* Keep the fixed scene outside animated main and under every page element. */
 body{isolation:isolate}
 #backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;--horizon:#543728;--sky:#181513}
-[data-sky] #backdrop,[data-scene=city] #backdrop{
- background:radial-gradient(ellipse at center,#0b0a09ed 15%,#0b0a0980 62%,transparent 95%),
- radial-gradient(ellipse 100% 52% at 50% 85%,var(--horizon),transparent),
- linear-gradient(var(--sky),#100e0d 88%,#080706)}
-[data-sky=Morning] #backdrop{--sky:#382722;--horizon:#a56645}
-[data-sky=Day] #backdrop{--sky:#27303b;--horizon:#856d55}
+#backdrop{background:radial-gradient(ellipse 115% 74% at 50% 88%,var(--horizon),transparent),linear-gradient(var(--sky),#100e0d)}
+#scene-photo{position:absolute;inset:0;background:center/cover no-repeat;filter:saturate(.74);opacity:.68}
+[data-sky] #scene-photo{opacity:.44;mix-blend-mode:luminosity}
+[data-sky=Night] #scene-photo{opacity:.32}
+[data-sky=Morning] #backdrop{--sky:#6595b8;--horizon:#ffae6c;background:radial-gradient(ellipse 62% 54% at 8% 65%,#ffe6ac,transparent 74%),linear-gradient(var(--sky),#ffc5a0 50%,var(--horizon))}
+[data-sky=Day] #backdrop{--sky:#1987d4;--horizon:#bfeaff;background:linear-gradient(var(--sky),#62b6e7 52%,var(--horizon))}
+ /* An uninterrupted, feathered shadow under the reading column. */
+#backdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,#0807064a 7%,#080706bb 21%,#080706dd 42%,#080706dd 58%,#080706bb 79%,#0807064a 93%,transparent),#08070636}
+#backdrop:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent,#090807b0 16%,#090807b0 84%,transparent);max-width:1660px;margin:auto}
+@media(max-width:1400px){#backdrop:after{background:linear-gradient(90deg,#08070682,#080706d6 15%,#080706d6 85%,#08070682)}}
+@media(max-width:800px){#backdrop:before{opacity:.48}#backdrop:after{background:linear-gradient(90deg,#080706ad,#080706bd 22%,#080706bd 78%,#080706ad)}}
+.scenes{display:flex;align-items:center;gap:5px}
+.scenes button{font-size:22px;padding:0;width:34px;height:34px;color:var(--gold)}
+.scenes select{margin:0}
+.scenes label{margin-right:5px}
 [data-sky=Sunset] #backdrop{--sky:#271818;--horizon:#aa4522}
 [data-sky=Night] #backdrop{--sky:#101725;--horizon:#2a3852}
 [data-sky=Spring] #backdrop{--sky:#271e20;--horizon:#875249}
 [data-sky=Summer] #backdrop{--sky:#211b16;--horizon:#8a5022}
 [data-sky=Autumn] #backdrop{--sky:#251812;--horizon:#883813}
 [data-sky=Winter] #backdrop{--sky:#17202a;--horizon:#425465}
-.skyline,.mist,#air{display:none;position:absolute;inset:0}
-[data-scene=city] .skyline{display:flex;align-items:end;min-width:900px}
-.skyline span{flex:1;height:var(--height);background:#0e0d0d;border-right:1px solid #241f1c}
-.skyline span:nth-child(3n){flex:1.6;background:#131111}
-.skyline span:nth-child(5n){border-top:3px solid #382927}
-.skyline span:after{content:'';display:block;margin:7px 4px;height:100%;opacity:var(--light);
- background:repeating-linear-gradient(0deg,#100f0e 0 6px,transparent 6px 9px),
- repeating-linear-gradient(90deg,#ffd099 0 3px,transparent 3px 8px);
- mask-image:linear-gradient(170deg,#000,transparent 35%,#000 52%,transparent 88%)}
+.mist,#air{display:none;position:absolute;inset:0}
 :is([data-effect=Fog],[data-effect=Cloudy],[data-effect=Storm]) .mist{
  display:block;opacity:.72;inset:-25%;background:
  radial-gradient(ellipse 60% 18% at 20% 42%,#d8dbe740,transparent),
@@ -59,11 +80,13 @@ body{isolation:isolate}
 [data-effect] #air{display:block;mask-image:linear-gradient(90deg,#000, #0002 24%,#0001 50%,#0002 76%,#000)}
 :is([data-effect=Fog],[data-effect=Cloudy]) #air{display:none}
 #air i{position:absolute;width:5px;height:5px;background:#f5fbff;border-radius:50%;top:-30px;animation:drift calc(11s * var(--speed)) linear infinite}
-[data-effect=Rain] #air i,[data-effect=Storm] #air i{width:1px;height:24px;background:#bad8ef;animation-name:shower;animation-duration:calc(1.1s * var(--speed))}
-[data-effect=Storm] #air i{height:45px;animation-duration:calc(.7s * var(--speed))}
+[data-effect=Rain] #air i,[data-effect=Storm] #air i{width:2px;height:31px;background:linear-gradient(transparent,#e1efff);animation-name:shower;animation-duration:calc(1.1s * var(--speed))}
+[data-effect=Storm] #air i{width:3px;height:54px;animation-duration:calc(.7s * var(--speed))}
 [data-effect=Spring] #air i,[data-effect=Autumn] #air i{background:#ffb8a9;width:10px;height:16px;border-radius:90% 0}
 [data-effect=Autumn] #air i{background:#df742c}
-[data-effect=Summer] #air i,[data-effect=Night] #air i{background:#ffd882;box-shadow:0 0 10px 2px #ffc366;animation-direction:reverse;animation-duration:calc(22s * var(--speed))}
+[data-effect=Summer] #air i{background:#ffd882;box-shadow:0 0 10px 2px #ffc366;animation-direction:reverse;animation-duration:calc(22s * var(--speed))}
+[data-effect=Snow] #air i{width:8px;height:8px;box-shadow:0 0 5px #fff8}
+[data-effect=Snow] #air i:nth-child(3n){width:11px;height:11px}
 @keyframes drift{50%{transform:translate(40px,54vh) rotate(190deg)}100%{transform:translate(-15px,calc(100vh + 50px)) rotate(360deg)}}
 @keyframes shower{from{transform:rotate(8deg)}to{transform:translate(-14vh,calc(100vh + 60px)) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){#air{display:none!important}.mist{animation:none!important}}

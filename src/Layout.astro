@@ -14,21 +14,11 @@ const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projec
 <meta name="robots" content="noindex"/>
 <title>{title} · Dalek Coffee</title>
 <link rel="icon" href={base+'favicon.png'}/>
-<script is:inline>
-  const requested=new URLSearchParams(location.search).get('theme')
-  let theme=requested
-  try {theme ||= localStorage.getItem('theme')} catch {}
-  if(!['velvet'].includes(theme)) theme='midnight'
-  document.documentElement.dataset.theme=theme
-  try {localStorage.setItem('theme',theme)} catch {}
-</script>
 <slot name="head"/>
 </head>
 <body>
 <div id="backdrop" aria-hidden="true">
-  <div class="skyline">{Array.from({length:45},(_,i)=>
-    <span style={'--height:'+(5+(i*17+i*i*3)%23)+'vh;--light:'+(0.08+i%5*.045)}></span>
-  )}</div>
+  <div id="scene-photo"></div>
   <div class="mist"></div>
   <div id="air">{Array.from({length:84},(_,i)=><i style={'left:'+((i*37)%101)+'%;animation-delay:-'+(i*1.73)+'s;--speed:'+(0.8+i%8*.1)+';opacity:'+(0.15+i%6*.06)}></i>)}</div>
 </div>
@@ -36,32 +26,6 @@ const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projec
 <nav>{nav.map(([label,path])=><a href={base+path} aria-current={Astro.url.pathname===base+path?'page':undefined}>{label}</a>)}</nav>
 <a class="outline" href="https://www.twitch.tv/dalekcoffee">Twitch</a></header>
 <main>
-<div class="themes" aria-label="Site theme" role="group">
-{['Midnight Café','Velvet Midnight'].map(name=><button data-choice={name.split(' ')[0].toLowerCase()}>{name}</button>)}
-</div>
-<script is:inline>
-  const choices=document.querySelectorAll('[data-choice]')
-  function selectTheme(value){
-    document.documentElement.dataset.theme=value
-    choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===value)))
-    const heading=document.querySelector('.cafeOnly h1')
-    if(heading) {
-      const [first,last]=document.querySelector('[aria-pressed=true][data-choice]').textContent.split(' ')
-      heading.firstChild.textContent=first+' '
-      heading.querySelector('em').textContent=last
-      document.title=first+' '+last+' · Dalek Coffee'
-    }
-    document.querySelectorAll('.themeName').forEach(el=>el.textContent=document.querySelector('[aria-pressed=true][data-choice]').textContent)
-  }
-  choices.forEach(b=>b.onclick=()=>{
-    selectTheme(b.dataset.choice)
-    const url=new URL(location.href)
-    url.searchParams.set('theme',b.dataset.choice)
-    history.replaceState(null,'',url)
-    try {localStorage.setItem('theme',b.dataset.choice)} catch {}
-  })
-  document.addEventListener('DOMContentLoaded',()=>selectTheme(document.documentElement.dataset.theme))
-</script>
 <Atmosphere/><slot/></main>
 <footer>☾　Dalek Coffee <a href={base+'links/'}>Find me online</a></footer>
 </body></html>

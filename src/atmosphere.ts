@@ -14,6 +14,12 @@ for(const el of fields){
     render()
   }
 }
+for(const button of document.querySelectorAll<HTMLButtonElement>('[data-step]')){
+  button.onclick=()=>{
+    scene.selectedIndex=(scene.selectedIndex+Number(button.dataset.step)+scene.length)%scene.length
+    scene.dispatchEvent(new Event('change'))
+  }
+}
 let conditions=''
 let nextUpdate=0
 async function forecast(){
@@ -34,7 +40,11 @@ function render(){
   const zone='America/Chicago'
   const hour=Number(now.toLocaleString('en-US',{timeZone:zone,hour:'numeric',hourCycle:'h23'}))
   const month=Number(now.toLocaleString('en-US',{timeZone:zone,month:'numeric'}))
-  root.dataset.scene=scene.value
+  if(root.dataset.scene!==scene.value){
+    root.dataset.scene=scene.value
+    const photo=document.getElementById('scene-photo')!
+    photo.style.backgroundImage=scene.value==='glow'?'none':'url("'+import.meta.env.BASE_URL+'scenes/'+scene.value+'.jpg")'
+  }
   let sky='',effect='',text=''
   if(mode.value==='weather'){
     sky=period.value==='auto'?(hour<5?'Night':hour<10?'Morning':hour<17?'Day':hour<20?'Sunset':'Night'):period.value
@@ -42,7 +52,7 @@ function render(){
     const condition=weather.value==='auto'?conditions:weather.value
     text=[weather.value==='auto'?'DFW':'Preview',sky,condition||'Checking weather…'].join(' · ')
     if(condition==='Unavailable')text='DFW · '+sky+' · Weather unavailable'
-    else effect=condition==='Clear'?(sky==='Night'?'Night':''):condition
+    else effect=condition==='Clear'?'':condition
   }else if(mode.value==='season'){
     sky=season.value==='auto'?['Winter','Spring','Summer','Autumn'][Math.floor(month%12/3)]:season.value
     effect=sky==='Winter'?'Snow':sky

@@ -63,12 +63,6 @@ h1{font-size:clamp(40px,11vw,70px)}
 footer{font-size:12px}
 }
 
-/* Shared palette and theme picker */
-.themes{display:flex;justify-content:center;gap:6px;margin:-12px auto 24px}
-.themes button{padding:8px 14px;font-size:13px;background:transparent;color:#d1c8bf}
-.themes button:before{content:'';display:inline-block;border-radius:50%;width:8px;height:8px;background:#e4b885;margin-right:8px}
-[data-choice=velvet]:before{background:#e52323!important}
-.themes [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:var(--panel)}
 body #hs-root #hs-container{zoom:1.15}
 body #hs-root #hs-wrapper{max-width:100%}
 #hs-motd-text{overflow-wrap:anywhere}
@@ -92,24 +86,21 @@ body #hs-root #hs-wrapper{max-width:100%}
 .destination span{display:block;font-size:14px;color:#c9bfbb}
 .group0 .destination{padding:32px;background:linear-gradient(110deg,color-mix(in srgb,var(--ink) 16%,var(--panel)),var(--panel))}
 .group0 strong{font:600 30px var(--serif)}
-.group0 .destination:first-child{grid-row:span 3;flex-direction:column;align-items:start;justify-content:end;background:linear-gradient(0deg,#100c09 4%,#110e0977),url('/DalekWebsite/container04.jpg') center/cover}
+.group0 .destination:first-child{grid-row:span 3;flex-direction:column;align-items:start;justify-content:end;background:linear-gradient(0deg,#100c09 4%,#110e0933),url('/DalekWebsite/scenes/dalek.jpg') center/cover}
 .group0 .destination:first-child strong{font-size:40px}
 .group2 a{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
 .work{margin-top:34px;grid-template-columns:repeat(6,1fr)}
-.work a{grid-column:span 2;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
+.work a{gap:12px;grid-column:span 2;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
 .work a:nth-child(-n+2){grid-column:span 3}
-.poster{display:grid;place-items:center;height:180px;background:radial-gradient(ellipse,color-mix(in srgb,var(--ink) 32%,transparent),transparent 75%),repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 14px)}
-.poster img{width:76%;height:140px;object-fit:contain;filter:drop-shadow(0 8px 16px #0007)}
-.poster code{color:var(--ink);font-size:44px}
-.details{padding:6px 26px 26px;display:flex;flex-direction:column;flex:1}
-.details h3{font-size:36px;margin-bottom:0}
+.poster{display:grid;place-items:center;height:144px;background:radial-gradient(ellipse,color-mix(in srgb,var(--ink) 32%,transparent),transparent 75%),repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 14px)}
+.poster img{width:68%;height:108px;object-fit:contain;filter:drop-shadow(0 8px 16px #0007)}
+.poster code{color:var(--ink);font-size:37px}
+.details{padding:2px 22px 20px;display:flex;flex-direction:column;flex:1}
+.details h3{font-size:32px;margin-bottom:0}
 .details strong{margin-top:auto;color:var(--ink)}
 .destination:hover,.work a:hover{border-color:var(--ink);transform:translateY(-3px);color:var(--ink)}
 @media(max-width:900px){.group1{grid-template-columns:repeat(2,1fr)}.work a{grid-column:span 3}}
 @media(max-width:800px){
-.themes{margin:0 auto 15px;gap:4px}
-.themes button{padding:7px;font-size:12px}
-.themes button:before{display:none}
 .directory,.work{grid-template-columns:100%}
 .work a:nth-child(n){grid-column:auto}
 .group0 .destination:first-child{min-height:220px}
@@ -141,15 +132,6 @@ header{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* Midnight and its velvet accent */
-[data-theme=velvet]{--scarlet:#e52323}
-[data-theme=velvet] nav [aria-current]{text-decoration:underline var(--scarlet) 2px;text-underline-offset:7px}
-[data-theme=velvet] .hero small:after{content:'　❦';color:var(--scarlet)}
-[data-theme=velvet] .hero{border-radius:26px 10px}
-[data-theme=velvet] .primary{box-shadow:inset 0 -3px #bb1414}
-[data-theme=velvet] #dks-shelf .dks-tab.active:after{background:var(--scarlet)}
-[data-theme=velvet] .onAir #ls-root .ls-strip{background:linear-gradient(105deg,#391010,var(--panel))}
-[data-theme=velvet] #ls-card.intro .demoStage{background:radial-gradient(ellipse at top,#291b13,transparent 75%),#130d0b}
 .primary,.outline,button,input,.switch,.switch a,#ls-root .ls-btn,#hs-root :is(#hs-status,#hs-activity){border-radius:8px}
 body #ls-root #ls-card :is(.ls-vtab,.ls-fs-btn,.ls-cta,.ls-theater-btn){border-radius:0;box-shadow:none}
 #ls-root #ls-card .ls-vtab.active{background:var(--panel);border-bottom:2px solid var(--gold)}
@@ -212,3 +194,14 @@ body:has(#ls-card.demo) #hs-clock:after{content:'　● LIVE PREVIEW';color:#ff9
  main{animation:enterCafe .55s cubic-bezier(.2,.8,.3,1) both}
 }
 @keyframes enterCafe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.destination .siteIcon,.destination svg{width:27px;height:27px;object-fit:contain;flex:none}
+.destination .lk-icon-svg{fill:none;color:var(--ink)}
+.destination .fedi-color,.destination:is(:hover,:focus-visible) .fedi-rest{opacity:0}
+.destination:is(:hover,:focus-visible) .fedi-color{opacity:1}
+.group0 [data-network=Fediverse]{background:linear-gradient(110deg,#241e17,var(--panel))}
+.group0 [data-network=Fediverse]:is(:hover,:focus-visible){
+ background:linear-gradient(105deg,#301e19,#262614,#152620,#172333,#27182d) padding-box,
+ linear-gradient(100deg,#ff6544,#ffcc00,#95e550,#00ccff,#b78aff) border-box;
+ border-color:transparent;color:#fff}
+[data-network="Palify Collection"]:is(:hover,:focus-visible){background:linear-gradient(115deg,#f5c54218,#9bd67a18,#7cc6f018,#a78bfa18)}
+[data-network="Palify Collection"]:is(:hover,:focus-visible) path{stroke:url(#pal-foil)}

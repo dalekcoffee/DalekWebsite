@@ -15,6 +15,13 @@ if(!path){
  const accent=await p.locator(".primary").first().evaluate(el=>getComputedStyle(el).backgroundColor)
  await p.selectOption("#scene","city")
  await p.selectOption("#mode","weather")
+ await p.selectOption("#period","Night")
+ await p.selectOption("#weather","Clear")
+ assert.equal(await p.locator('html').getAttribute('data-effect'),null)
+ await p.click('[data-step="1"]')
+ assert.equal(await p.inputValue('#scene'),'neon')
+ await p.click('[data-step="-1"]')
+ assert.equal(await p.inputValue('#scene'),'city')
  await p.selectOption("#period","Sunset")
  await p.selectOption("#weather","Rain")
  assert.equal(await p.locator("html").getAttribute("data-effect"),"Rain")
@@ -27,8 +34,6 @@ if(!path){
  assert.equal(await p.locator("html").getAttribute("data-sky"),"Autumn")
  await p.selectOption("#mode","off")
  if(width===375){await p.locator(".feedPicker button").last().click();assert(await p.locator("#ofs-root").isVisible());await p.locator(".feedPicker button").first().click()}
- await p.locator('[data-choice=velvet]').click()
- assert.equal(await p.locator('h1:visible').innerText().then(s=>s.toLowerCase()),'velvet midnight')
  await p.locator('#simulate').click()
  assert(await p.locator('.demoStage').isVisible())
  assert.equal(await p.locator('#ls-root iframe').count(),0)
@@ -49,9 +54,15 @@ if(!path){
  assert(await p.locator('.ls-embeds').isVisible())
  await p.locator('#simulate').click()
  assert.equal(await p.locator("#ls-strip").getAttribute("aria-expanded"),"true")
- await p.locator('[data-choice=midnight]').click()
 }
 if(path==="about/")assert.equal(await p.locator(".bio .primary").getAttribute("href"),"/DalekWebsite/stash/?category=Setup")
+if(path==='links/'){
+ const fed=p.locator('[data-network=Fediverse]')
+ await fed.hover()
+ assert.equal(await fed.locator('.fedi-color').evaluate(e=>getComputedStyle(e).opacity),'1')
+ assert.match(await p.locator('[data-network=OnlyFans]').getAttribute('href'),/youtu.be/)
+ assert(await p.locator('.siteIcon').evaluateAll(icons=>icons.length===2&&icons.every(el=>el.naturalWidth>0)))
+}
 if(path==='stash/'){
 await p.getByText('Merch',{exact:true}).first().click()
 assert.equal(await p.locator('article:visible').count(),1)
