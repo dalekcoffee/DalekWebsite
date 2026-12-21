@@ -19,7 +19,7 @@ let nextUpdate=0
 async function forecast(){
   nextUpdate=Date.now()+900000
   try{
-    const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.88&longitude=-87.63&current=weather_code,is_day',{signal:AbortSignal.timeout(8000)})
+    const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=32.90&longitude=-97.04&current=weather_code,is_day',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(8000)})
     if(!res.ok)throw Error()
     const code=(await res.json()).current.weather_code
     if(typeof code!=='number')throw Error()
@@ -39,8 +39,8 @@ function render(){
     sky=period.value==='auto'?(hour<5?'Night':hour<10?'Morning':hour<17?'Day':hour<20?'Sunset':'Night'):period.value
     if(weather.value==='auto'&&Date.now()>=nextUpdate)void forecast()
     const condition=weather.value==='auto'?conditions:weather.value
-    text=[weather.value==='auto'?'Chicago':'Preview',sky,condition||'Checking weather…'].join(' · ')
-    if(condition==='Unavailable')text='Chicago · '+sky+' · Weather unavailable'
+    text=[weather.value==='auto'?'DFW':'Preview',sky,condition||'Checking weather…'].join(' · ')
+    if(condition==='Unavailable')text='DFW · '+sky+' · Weather unavailable'
     else effect=condition==='Clear'?(sky==='Night'?'Night':''):condition
   }else if(mode.value==='season'){
     sky=season.value==='auto'?['Winter','Spring','Summer','Autumn'][Math.floor(month%12/3)]:season.value
