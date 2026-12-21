@@ -4,6 +4,7 @@ import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/600-italic.css';
 import './style.css';
 import Atmosphere from './Atmosphere.astro'
+import FlatPreview from './FlatPreview.astro'
 const {title}=Astro.props
 const base=import.meta.env.BASE_URL
 const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projects/'],['Trading','trading/'],['Café Stash','stash/']]
@@ -17,6 +18,7 @@ const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projec
 <slot name="head"/>
 </head>
 <body>
+<FlatPreview/>
 <div id="backdrop" aria-hidden="true">
   <div id="scenery"></div>
   <div class="scene-shade"></div>

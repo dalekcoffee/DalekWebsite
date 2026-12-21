@@ -1,0 +1,84 @@
+<div id="theme-preview" role="group" aria-label="Compare café styles" hidden>
+  <button data-look="original">Original</button>
+  <button data-look="flat">Flat colors</button>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="cafe-ink" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="discrete" tableValues=".055 .13 .22 .34 .51 .69 .83 .95"/>
+      <feFuncG type="discrete" tableValues=".047 .105 .17 .25 .37 .49 .65 .81"/>
+      <feFuncB type="discrete" tableValues=".043 .09 .14 .20 .28 .36 .47 .62"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+<script is:inline>
+(()=>{
+  const url=new URL(location.href)
+  const look=url.searchParams.get('look')
+  if(!['flat','original'].includes(look)) return
+  const panel=document.querySelector('#theme-preview')
+  panel.hidden=false
+  function apply(value){
+    document.documentElement.dataset.look=value
+    for(const button of panel.children) button.setAttribute('aria-pressed',String(button.dataset.look===value))
+  }
+  apply(look)
+  panel.onclick=e=>{
+    if(!e.target.dataset.look)return
+    const next=new URL(location.href)
+    next.searchParams.set('look',e.target.dataset.look)
+    history.replaceState(history.state,'',next)
+    apply(e.target.dataset.look)
+    updateLinks()
+  }
+  function updateLinks(){
+    for(const a of document.querySelectorAll('header a,footer a,main .actions a,.facts a.primary')){
+      const dest=new URL(a.href)
+      if(dest.origin!==location.origin)continue
+      dest.searchParams.set('look',document.documentElement.dataset.look)
+      a.href=dest.href
+    }
+  }
+  document.addEventListener('DOMContentLoaded',updateLinks)
+})()
+</script>
+<style is:inline>
+#theme-preview:not([hidden]){display:flex;justify-content:center;gap:4px;padding:10px 0 0}
+#theme-preview button{font-size:13px;line-height:1.5;padding:6px 14px;border-radius:6px}
+html[data-look=flat]{--gold:#efbb7e;--line:#42352d;--panel:#1d1916;--ink-surface:#28201b}
+html[data-look=flat] #backdrop:after{background:#0c090850}
+html[data-look=flat] #backdrop .scene-shade{background:#0b0908e6}
+html[data-look=flat] #air i{box-shadow:none;filter:none}
+html[data-look=flat] .hero{background:#211a16;border-radius:10px;box-shadow:none}
+html[data-look=flat] .hero:before{
+  inset:0 0 0 44%;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);
+  filter:url(#cafe-ink);background-position:right center
+}
+html[data-look=flat] .hero:after{
+  background:#c98e5a;clip-path:polygon(50.72% 0,50.95% 0,44.23% 100%,44% 100%)
+}
+html[data-look=flat] .hero .copy{width:51%;padding-right:6%}
+html[data-look=flat] .cafeOnly h1{font-size:clamp(40px,4.65vw,70px)}
+html[data-look=flat] :is(.tile,.destination,.work a,.bio dl,.dks-card,.dct-fr,#ls-root #ls-card,#ofs #_c){border-radius:10px;box-shadow:none}
+html[data-look=flat] .group0 .destination:not(:first-child):not(:hover){background:var(--panel)}
+html[data-look=flat] .group0 .destination:first-child{background:var(--ink-surface);isolation:isolate;position:relative;overflow:hidden}
+html[data-look=flat] .group0 .destination:first-child:before{content:"";position:absolute;inset:0 0 55%;background:url("/DalekWebsite/DalekCafe.jpg") center/cover;filter:url(#cafe-ink);z-index:-1}
+html[data-look=flat] .group0 .destination:first-child:hover{background:color-mix(in srgb,var(--ink) 15%,var(--panel))}
+html[data-look=flat] #ls-root #ls-card .ls-strip,
+html[data-look=flat] .dks-header{background:var(--ink-surface)}
+html[data-look=flat] #ls-root #ls-card .ls-strip:hover{background:#36291f}
+html[data-look=flat] body.onAir #ls-root #ls-card .ls-strip{background:#671f1b}
+html[data-look=flat] #ls-root .ls-dot{box-shadow:none}
+html[data-look=flat] #ofs ._hd:before{background:#120c0866}
+html[data-look=flat] #ofs ._hc{background:var(--panel)}
+html[data-look=flat] .dks-card :is(.dks-chip,.dks-tab).active{background:var(--gold);border-color:var(--gold);color:#231609}
+html[data-look=flat] nav [aria-current]{border-bottom:2px solid currentColor}
+@media(min-width:801px) and (max-width:1100px){html[data-look=flat] .hero:before{background-position:84% center}}
+@media(max-width:800px){
+  html[data-look=flat] .hero:before{inset:0 0 auto;height:180px;background-position:center;clip-path:none;border-bottom:3px solid var(--gold)}
+  html[data-look=flat] .hero:after{display:none}
+  html[data-look=flat] .hero .copy{width:100%;padding-top:198px}
+  html[data-look=flat] .cafeOnly h1{font-size:clamp(36px,10vw,60px)}
+}
+</style>
