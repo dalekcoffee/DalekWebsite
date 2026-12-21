@@ -163,3 +163,11 @@ details[open] :is(.dks-row-title,.dks-row-artist){white-space:normal;overflow-wr
 .dks-btn[data-platform=genius]{--brand:#ffe24b}
 .dks-btn:is(:hover,:focus-visible,:active){background:var(--brand);border-color:var(--edge,var(--brand));color:var(--ink,#000)}
 .dks-btn:is(:hover,:focus-visible,:active) img{filter:brightness(0) invert(var(--invert,0))}
+
+/* Unified ratings */
+#dks-sort{font:600 13px 'DM Sans Variable',sans-serif;color:var(--gold);background:#201b16;border:1px solid #493b2e;padding:7px 9px;border-radius:8px}
+#dks-fav-filters,#dks-toggles{display:inline-flex;vertical-align:top;gap:5px;margin:0 8px 10px 0}
+#dks-fav-filters .active,#dks-toggles .active{color:var(--gold);background:#32261c;border-color:#896842}
+#dks-rating-status{color:var(--muted);font-size:13px}
+.dks-marks{position:absolute;right:4px;top:4px;display:flex;gap:4px;align-items:center;padding:4px;color:var(--gold);background:#100d0bf5;border-radius:5px;line-height:1;font-size:15px}
+.dks-marks span,#dks-hearts span{color:#ff756e}

@@ -14,6 +14,8 @@ assert.equal(await p.locator("#dks-watch-tabs").count(),0)
 await p.locator("#dks-watch-strip .dks-seemore-box").waitFor({timeout:5000})
 assert(await p.locator("#dks-watch-strip .dks-poster-title").filter({hasText:"Blade Runner 2049"}).count())
 for(const zone of ['watch','fav']){
+ await p.mouse.move(1,1)
+ await p.locator("#dks-"+zone+"-detail").evaluate(el=>el.scrollIntoView({block:"center"}))
  const links=p.locator('#dks-'+zone+'-detail .dks-btn')
  await links.first().waitFor({timeout:5000})
  assert(await links.count()>=3)
@@ -23,6 +25,25 @@ for(const zone of ['watch','fav']){
    await link.click({trial:true,timeout:3000})
  }
 }
+const titles=p.locator('#dks-fav-strip .dks-poster-title')
+assert.equal(await titles.count(),11)
+const sort=p.locator('#dks-sort')
+assert.equal(await sort.inputValue(),'high')
+for(const [order,first] of [['low','Ex-Arm'],['az','Arcane'],['latest','Ex-Arm']]){
+ await sort.selectOption(order)
+ assert.equal(await titles.first().innerText(),first)
+}
+await p.click('#dks-hearts')
+assert.equal(await titles.count(),5)
+await p.click('#dks-reviews')
+assert.equal(await titles.count(),4)
+await p.click('#dks-fav-filters [data-f=anime]')
+assert.equal(await titles.count(),3)
+await titles.filter({hasText:'Vinland Saga'}).click({timeout:4000})
+const spoiler=p.locator('#dks-fav-detail .dks-spoiler').first()
+assert.doesNotMatch(await spoiler.getAttribute('class',{timeout:3000}),/revealed/)
+await spoiler.click()
+assert.match(await spoiler.getAttribute('class'),/revealed/)
 await p.evaluate(()=>sessionStorage.clear())
 for(const path of ['','?view=profile','stash/','about/','links/','projects/','trading/']){
 await p.goto(base+path)

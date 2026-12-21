@@ -389,11 +389,11 @@
       '<div class="dks-section">' +
         '<div class="dks-sec-head">' +
           '<span class="dks-sec-label">Ratings &amp; reviews</span>' +
-          '<div class="dks-tabs" id="dks-fav-tabs">' +
-            '<button class="dks-tab active" data-r="favorites">Favorites</button>' +
-            '<button class="dks-tab" data-r="toprated">Top Rated</button>' +
-            '<button class="dks-tab" data-r="rated">All Others</button>' +
-          '</div>' +
+          '<select id="dks-sort" aria-label="Sort ratings">' +
+            '<option value="high">Highest rated</option>' +
+            '<option value="low">Lowest rated</option>' +
+            '<option value="az">Title A–Z</option>' +
+          '</select>' +
         '</div>' +
         '<div class="dks-filters" id="dks-fav-filters">' +
           '<button class="dks-chip active" data-f="all">All</button>' +
@@ -401,6 +401,11 @@
           '<button class="dks-chip" data-f="tv">TV Shows</button>' +
           '<button class="dks-chip" data-f="movies">Movies</button>' +
         '</div>' +
+        '<div class="dks-filters" id="dks-toggles">' +
+          '<button class="dks-chip" id="dks-hearts" aria-pressed="false"><span aria-hidden="true">♥</span> Favorites</button>' +
+          '<button class="dks-chip" id="dks-reviews" aria-pressed="false">Reviews only</button>' +
+        '</div>' +
+        '<div id="dks-rating-status" role="status"></div>' +
         '<div class="dks-strip" id="dks-fav-strip"></div>' +
         '<div class="dks-zone" id="dks-fav-zone">' +
           '<div class="dks-caret" id="dks-fav-caret"></div>' +
@@ -767,8 +772,10 @@
    * Categories intentionally overlap: an anime film (e.g. Perfect Blue) shows
    * under both Anime and Movies; TV Shows means non-anime series only. */
   var favFilter = 'all';
-  var FAV_FILTER_EMPTY = { anime: 'anime', tv: 'TV shows', movies: 'movies' };
+  var ratings = [];
   function matchesFavFilter(e) {
+    if (el('dks-hearts').getAttribute('aria-pressed') === 'true' && !e.favorite) return false;
+    if (el('dks-reviews').getAttribute('aria-pressed') === 'true' && !e.note) return false;
     if (favFilter === 'all') return true;
     var kind = String(e.kind || '').toUpperCase();
     var isMovie = e.type === 'movie' || kind.indexOf('FILM') !== -1 || kind.indexOf('MOVIE') !== -1;
@@ -929,7 +936,7 @@
       '<div class="dks-spoiler-hint dks-hide"></div>' +
       '<div class="dks-d-notedate"></div>' +
       '<div class="dks-btns"></div>';
-    d.querySelector('.dks-d-title').textContent = e.title;
+    d.querySelector('.dks-d-title').textContent = e.displayTitle || e.title;
     var scoreEl = d.querySelector('.dks-d-score');
     if (e.score) {
       scoreEl.innerHTML = '<span class="dks-score-val"></span><span class="dks-score-max">/10</span>';
@@ -965,7 +972,7 @@
     var st = stripState[kind];
     var all = entries || [];
     var hadAny = all.length > 0;
-    if (kind === 'fav') all = all.filter(matchesFavFilter);
+    if (kind === 'fav') all = all.filter(matchesFavFilter).sort(compareRatings);
     // Sort before limiting the shelf to the newest ten titles.
     var isRecent = kind === 'watch';
     if (isRecent) all = all.slice().sort(function (a, b) { return (b.watchedAt || 0) - (a.watchedAt || 0); });
@@ -974,14 +981,15 @@
     var strip = el('dks-' + kind + '-strip');
     var zone = el('dks-' + kind + '-zone');
     strip.innerHTML = '';
+    strip.scrollLeft = 0;
     zone.classList.remove('live');
 
     if (!st.entries.length) {
       var empty = document.createElement('div');
       empty.className = 'dks-empty';
       empty.style.width = '100%';
-      empty.textContent = (kind === 'fav' && favFilter !== 'all' && hadAny)
-        ? 'No ' + FAV_FILTER_EMPTY[favFilter] + ' in this list yet'
+      empty.textContent = kind === 'fav' && hadAny
+        ? 'No titles match these filters.'
         : ((N8N_MEDIA_FEED_WEBHOOK || MOCK) ? 'Nothing here yet' : 'Media feed not configured yet');
       strip.appendChild(empty);
       zone.classList.add('dks-hide');
@@ -1024,13 +1032,22 @@
         poster.appendChild(badge);
       }
 
+      if (!isRecent && (e.favorite || e.note)) {
+        var marks = document.createElement('span');
+        marks.className = 'dks-marks';
+        marks.innerHTML = (e.favorite ? '<span title="Favorite">♥</span>' : '') +
+          (e.note ? '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><title>Written review</title><path d="M2 3h16v11h-8l-5 4v-4H2zM5 7h10M5 10h6"/></svg>' : '');
+        poster.appendChild(marks);
+      }
       var title = document.createElement('div'); title.className = 'dks-poster-title';
-      title.textContent = e.title;
+      title.textContent = e.displayTitle || e.title;
 
       wrap.appendChild(poster); wrap.appendChild(title);
       wrap.tabIndex = 0;
       wrap.setAttribute('role', 'button');
-      wrap.setAttribute('aria-label', e.title);
+      wrap.setAttribute('aria-label', title.textContent + (isRecent ? '' :
+        (e.score ? ', ' + scoreText(e.score) + ' out of 10' : '') +
+        (e.favorite ? ', favorite' : '') + (e.note ? ', written review' : '')));
       wrap.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
@@ -1069,10 +1086,6 @@
     });
   }
 
-  /* which range is currently selected per strip, so a slow fetch from an
-     inactive tab can't clobber the active one */
-  var activeRange = { watch: 'recent', fav: 'favorites' };
-
   function fetchEntries(range) {
     if (MOCK) return Promise.resolve(mockFeedEntries(range));
     return fetch(N8N_MEDIA_FEED_WEBHOOK + '?range=' + range + '&t=' + Date.now())
@@ -1080,17 +1093,13 @@
       .then(function (d) { return ((d && d.entries) || []).map(normalizeEntry); });
   }
 
-  function loadFeedRange(range, kind) {
-    var cacheKey = 'feed_' + range;
-    if (dataCache[cacheKey]) { renderStrip(kind, dataCache[cacheKey]); return; }
-    if (!MOCK && !N8N_MEDIA_FEED_WEBHOOK) { renderStrip(kind, []); return; }
-    fetchEntries(range).then(function (entries) {
-      dataCache[cacheKey] = entries;
-      if (range !== activeRange[kind]) return;
-      renderStrip(kind, entries);
+  function loadRecent() {
+    if (!MOCK && !N8N_MEDIA_FEED_WEBHOOK) { renderStrip('watch', []); return; }
+    fetchEntries('recent').then(function (entries) {
+      renderStrip('watch', entries);
 
       // Watching only supplements missing episode totals. Never show its backlog.
-      if (kind !== 'watch' || !stripState.watch.entries.some(function (e) {
+      if (!stripState.watch.entries.some(function (e) {
         return e.type !== 'movie' && !e.epTotal;
       })) return;
       fetchEntries('watching').then(function (progress) {
@@ -1103,38 +1112,93 @@
         selectPoster('watch', selected);
       }, function () { /* Recent history remains usable without progress. */ });
     }, function () {
-      if (range === activeRange[kind]) renderStrip(kind, []);
+      renderStrip('watch', []);
     });
   }
 
-  function bindStripTabs(tabsId, kind) {
-    var tabsEl = el(tabsId);
-    if (!tabsEl) return;
-    tabsEl.addEventListener('click', function (e) {
-      var r = e.target.dataset && e.target.dataset.r;
-      if (!r || r === activeRange[kind]) return;
-      var tabs = tabsEl.querySelectorAll('.dks-tab');
-      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
-      e.target.classList.add('active');
-      activeRange[kind] = r;
-      loadFeedRange(r, kind);
+  function compareRatings(a, b) {
+    var sort = el('dks-sort').value;
+    if (sort !== 'az') {
+      if (sort !== 'latest') {
+        if (Boolean(a.score) !== Boolean(b.score)) return a.score ? -1 : 1;
+        if (a.score !== b.score) return sort === 'low' ? a.score - b.score : b.score - a.score;
+      }
+      if (a.ratingTime !== b.ratingTime) return b.ratingTime - a.ratingTime;
+    }
+    return a.displayTitle.localeCompare(b.displayTitle, 'en', { numeric: true });
+  }
+
+  function mergeRatings(groups) {
+    var byId = new Map();
+    groups.forEach(function (group, index) {
+      group.forEach(function (e) {
+        if (!e || !e.title) return;
+        var simkl = (e.simklUrl || '').match(/simkl\.com\/(anime|movies|tv)\/(\d+)/i);
+        var key = simkl ? simkl[1] + '/' + simkl[2] :
+          e.simklUrl || e.imdbUrl || JSON.stringify([e.kind, e.title, e.meta]);
+        var prev = byId.get(key);
+        // Review timestamps describe the text, not the rating.
+        var time = toUnix(e.ratedAt || e.rated_at);
+        if (prev) {
+          if (e.score && (!prev.score || time > prev.ratingTime)) prev.score = Number(e.score);
+          prev.ratingTime = Math.max(prev.ratingTime, time);
+          if (!prev.note && e.note) {
+            prev.note = e.note;
+            prev.noteDate = e.noteDate;
+          }
+          prev.noteSpoiler = prev.noteSpoiler || e.noteSpoiler;
+          return;
+        }
+        var label = e.title;
+        // Simkl supplies the same English title for these two seasons.
+        if (key === 'anime/784013' && label === 'Mob Psycho 100') label += ' II';
+        byId.set(key, Object.assign({}, e, {
+          displayTitle: label, favorite: index === 0, score: Number(e.score) || 0, ratingTime: time
+        }));
+      });
+    });
+    return Array.from(byId.values());
+  }
+
+  function refreshRatings() {
+    renderStrip('fav', ratings);
+  }
+
+  function loadRatings() {
+    if (!MOCK && !N8N_MEDIA_FEED_WEBHOOK) { refreshRatings(); return; }
+    var failed = false;
+    var ranges = ['favorites', 'toprated', 'rated'];
+    Promise.all(ranges.map(function (range) {
+      return fetchEntries(range).catch(function () { failed = true; return []; });
+    })).then(function (groups) {
+      ratings = mergeRatings(groups);
+      if (ratings.some(function (e) { return e.ratingTime > 0; })) {
+        el('dks-sort').add(new Option('Recently rated', 'latest'));
+      }
+      if (failed) el('dks-rating-status').textContent = 'Some ratings could not be loaded.';
+      refreshRatings();
     });
   }
 
   if (VIDEO_ENABLED) {
-    bindStripTabs('dks-fav-tabs', 'fav');
-
-    /* Best Of category chips re-render the active tab from cache */
-    el('dks-fav-filters').addEventListener('click', function (e) {
-      var f = e.target.dataset && e.target.dataset.f;
-      if (!f || f === favFilter) return;
-      var chips = el('dks-fav-filters').querySelectorAll('.dks-chip');
-      for (var i = 0; i < chips.length; i++) chips[i].classList.remove('active');
-      e.target.classList.add('active');
-      favFilter = f;
-      var cached = dataCache['feed_' + activeRange.fav];
-      if (cached) renderStrip('fav', cached);
-      /* no cache yet → a fetch is in flight; it renders with the new filter */
+    el('dks-sort').addEventListener('change', refreshRatings);
+    var categories = el('dks-fav-filters').querySelectorAll('button');
+    categories.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.f === favFilter));
+      button.addEventListener('click', function () {
+        favFilter = button.dataset.f;
+        categories.forEach(function (item) {
+          item.classList.toggle('active', item === button);
+          item.setAttribute('aria-pressed', String(item === button));
+        });
+        refreshRatings();
+      });
+    });
+    el('dks-toggles').querySelectorAll('button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        button.setAttribute('aria-pressed', String(button.classList.toggle('active')));
+        refreshRatings();
+      });
     });
   }
 
@@ -1176,7 +1240,7 @@
       { title: 'Dune: Part Two', kind: 'FILM', isAnime: false, score: 9, meta: 'FILM · 2H 46M', note: '', poster: '', simklUrl: '', imdbUrl: '' },
       { title: 'Rick and Morty', kind: 'SERIES', isAnime: false, score: 7, meta: 'SERIES · 82 EP', note: 'Still funny, but it peaked three seasons ago.', noteDate: '5 Jun 2026', poster: '', simklUrl: '', imdbUrl: '' },
       { title: 'The Witcher', kind: 'SERIES', isAnime: false, score: 5, meta: 'SERIES · 24 EP', note: 'The timeline gymnastics buried a decent story.', noteDate: '11 Apr 2026', poster: '', simklUrl: '', imdbUrl: '' },
-      { title: 'Ex-Arm', kind: 'ANIME', isAnime: true, score: 2, meta: 'ANIME · 12 EP', note: 'Watched it so you don’t have to. Don’t.', noteDate: '1 Apr 2026', poster: '', simklUrl: '', imdbUrl: '' }
+      { title: 'Ex-Arm', ratedAt: nowSec - 300, kind: 'ANIME', isAnime: true, score: 2, meta: 'ANIME · 12 EP', note: 'Watched it so you don’t have to. Don’t.', noteDate: '1 Apr 2026', poster: '', simklUrl: '', imdbUrl: '' }
     ];
     if (range === 'recent') return [
       { title: 'Frieren: Beyond Journey’s End', kind: 'ANIME', isAnime: true, type: 'episode', season: 1, number: 18, episodeTitle: 'Aura the Guillotine', epWatched: 18, epTotal: 28, watchedAt: nowSec - 3 * 3600, poster: '', simklUrl: '', imdbUrl: '' },
@@ -1197,7 +1261,7 @@
       { title: 'Dune: Part Two', kind: 'FILM', isAnime: false, type: 'movie', watchedAt: nowSec - 24 * 86400, poster: '', simklUrl: '', imdbUrl: '' }
     ];
     if (range === 'favorites') return [
-      { title: 'Cowboy Bebop', kind: 'ANIME', isAnime: true, score: 10, meta: 'ANIME · 26 EP', note: 'Still the gold standard - every episode is a short film.', noteDate: '9 Feb 2026', poster: '', simklUrl: '', imdbUrl: '' },
+      { title: 'Cowboy Bebop', ratedAt: nowSec - 86400, kind: 'ANIME', isAnime: true, score: 10, meta: 'ANIME · 26 EP', note: 'Still the gold standard - every episode is a short film.', noteDate: '9 Feb 2026', poster: '', simklUrl: '', imdbUrl: '' },
       { title: 'Arcane', kind: 'SERIES', isAnime: false, score: 0, meta: 'SERIES · 18 EP', note: 'The animation ruined every other show for me - and that ending broke me.', noteDate: '21 Nov 2025', noteSpoiler: true, poster: '', simklUrl: '', imdbUrl: '' },
       { title: 'Vinland Saga', kind: 'ANIME', isAnime: true, score: 9, meta: 'ANIME · 48 EP', note: 'Best redemption arc in anime, full stop. [spoiler]Thorfinn renouncing violence after Askeladd dies is the entire thesis.[/spoiler]', noteDate: '2 Jan 2026', poster: '', simklUrl: '', imdbUrl: '' },
       { title: 'Blade Runner 2049', kind: 'FILM', isAnime: false, score: 10, meta: 'FILM · 2H 44M', note: '', poster: '', simklUrl: '', imdbUrl: '' },
@@ -1269,8 +1333,8 @@
     loadMusic(currentRange);
     if (VIDEO_ENABLED) {
       pollNowWatching();
-      loadFeedRange('recent', 'watch');
-      loadFeedRange('favorites', 'fav');
+      loadRecent();
+      loadRatings();
     }
   }, 50);
 
