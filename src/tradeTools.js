@@ -3,7 +3,7 @@ import './tradeTools.css'
 const storageKey = 'dalek.trade.v1'
 const sides = ['take', 'bring']
 
-export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh}) {
+export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh, filterDeck}) {
   const inventory = {take: cards, bring: need}
   const base = location.origin + location.pathname
   const encode = () => sides.map(side => Object.entries(picks[side]).map(([id,n]) => id+':'+n).join(',')).join('~')
@@ -109,40 +109,74 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
   review.open = shared
   header.append(review)
   const deck = el('details','pick-deck')
-  deck.append(el('summary',null,'Check a deck list'))
+  const title = el('summary',null,'Check a deck list')
+  title.append(el('span','pick-format','Palify format'))
+  deck.append(title)
   const input = el('textarea')
-  input.placeholder = '4 BP01-001\n2 BP01-030SR'
+  input.placeholder = '# My deck (50 cards)\n4x Chillet – Dragon Whisperer [BP01-025]'
   input.maxLength = 16000
   input.setAttribute('aria-label','Deck list')
   const mode = el('select')
   mode.setAttribute('aria-label','Matching mode')
   mode.add(new Option('Deck builder · lowest rarity first','deck'))
   mode.add(new Option('Collector · exact codes only','exact'))
-  deck.append(el('p',null,'Paste one card per line with quantity and code. Deck builder groups rarity variants of the same set number. Check substitutions before adding.'),input,mode)
+  deck.append(el('p',null,'Paste a deck list in the Palify format. The cards below then show only what your deck needs. Deck builder mode accepts any rarity of the same card.'),input,mode)
   const results = el('div','pick-results')
   results.setAttribute('aria-live','polite')
-  button(deck,'Compare with inventory',compare)
   deck.append(results)
   header.append(deck)
-  input.oninput = mode.onchange = ()=>results.replaceChildren()
+  let wantedDeck = null
+  input.oninput = mode.onchange = read
   function family(code) {
-    const m = /^((?:BP|TD)\d+-\d+)([A-Z]+)$/.exec(code)
+    const m = /^((?:BP|TD|SS)\d+-\d+)([A-Z]+)$/.exec(code)
     return m && RARITIES.includes(m[2]) ? m[1] : code
   }
-  function compare() {
-    results.replaceChildren()
-    const exact = mode.value==='exact'
-    const key = exact ? code=>code : family
-    const wanted = new Map(), skipped = []
-    for(const line of input.value.split(/\r?\n/)) {
-      if(!line.trim()) continue
-      const match = /^\s*(?:(\d{1,3})\s*[x×]?\s+)?E?((?:BP|TD)\d+-\d+[A-Z]*)(?:\s+[x×]?(\d{1,3}))?\s*$/i.exec(line)
-      if(!match || (match[1] && match[3]) || +(match[1]||match[3]||1)<1) {skipped.push(line);continue}
-      const code = key(match[2].toUpperCase())
-      wanted.set(code,(wanted.get(code)||0)+Number(match[1]||match[3]||1))
+  const familyKey = exact => exact ? code=>code : family
+  function parseLine(line) {
+    const listed = /^(.*)\[\s*([A-Z]{1,6}\d*-\d+[A-Z]*)\s*\]\s*$/i.exec(line)
+    if(listed) {
+      const quantity = /^\s*(\d+)(?:\s*[x×]|\s)/i.exec(listed[1])
+      const qty = quantity ? +quantity[1] : 1
+      const code = listed[2].toUpperCase().replace(/^E(?=BP|TD|SS|SOUL)/,'')
+      return qty>0 && qty<1000 ? {code,qty} : null
     }
+    const match = /^\s*(?:(\d{1,3})\s*[x×]?\s+)?E?((?:BP|TD|SS)\d+-\d+[A-Z]*)(?:\s+[x×]?(\d{1,3}))?\s*$/i.exec(line)
+    if(!match || (match[1] && match[3]) || +(match[1]||match[3]||1)<1) return null
+    return {code:match[2].toUpperCase(),qty:Number(match[1]||match[3]||1)}
+  }
+  function read() {
+    const exact = mode.value==='exact'
+    const key = familyKey(exact)
+    const wanted = new Map(), skipped = []
+    let name = ''
+    input.value.split(/\r?\n/).filter(line=>line.trim()).forEach((line,i) => {
+      const card = parseLine(line)
+      const heading = line.trim().startsWith('#')
+      if(i===0 && (heading || (!card && !/^\s*\d+\s*(?:[x×]|\s|$)/i.test(line)))) {
+        name = line.trim().replace(/^#+/,'').replace(/\(\s*\d+\s*cards?\s*\)\s*$/i,'').trim()
+        return
+      }
+      if(heading) return
+      if(!card) {skipped.push(line);return}
+      const code = key(card.code)
+      wanted.set(code,(wanted.get(code)||0)+card.qty)
+    })
+    wantedDeck = input.value.trim() ? {exact,name,wanted,skipped} : null
+    filterDeck(wanted.size ? new Map(cards.filter(c=>wanted.has(key(c.code))).map(c=>[c.code,wanted.get(key(c.code))])) : null)
+    summarize()
+  }
+  function clearDeck() {
+    input.value = ''
+    wantedDeck = null
+    results.replaceChildren()
+  }
+  function summarize() {
+    results.replaceChildren()
+    if(!wantedDeck) return
+    const {exact,name,wanted,skipped} = wantedDeck
+    const key = familyKey(exact)
     if(skipped.length) results.append(el('p',null,'Couldn’t read — '+skipped.join(', ')))
-    if(!wanted.size) {results.append(el('p',null,'Try a line like 4 BP01-001.'));return}
+    if(!wanted.size) {results.append(el('p',null,'Try a line like 4x Chillet – Dragon Whisperer [BP01-025].'));return}
     let total=0,found=0
     const missing=[], additions=new Map()
     for(const [code,qty] of wanted) {
@@ -150,24 +184,20 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
       let left=qty
       const rank = c=>rarityRank(c.rarity)<0 ? 99 : rarityRank(c.rarity)
       const options=cards.filter(c=>key(c.code)===code).sort((a,b)=>rank(a)-rank(b))
-      const matches=[]
       for(const existing of [true,false]) for(const c of options) {
         const picked=picks.take[c.code]||0
         const n=Math.min(left,existing?picked:c.count-picked)
         if(!n) continue
         if(!existing) additions.set(c.code,n)
         left-=n
-        matches.push(n+' × '+c.code+' ('+(c.rarity||'—')+(existing?', picked':'')+')')
       }
       found+=qty-left
       if(left) missing.push(left+' '+code)
-      results.append(el('div',null,code+' · '+(qty-left)+'/'+qty+(matches.length?' — '+matches.join(', '):' unavailable')))
     }
-    results.prepend(el('strong',null,found+' of '+total+' available, including existing picks'))
+    results.prepend(el('strong',null,(name?name+' · ':'')+found+' of '+total+' cards available'))
     if(additions.size) button(results,'Add available cards',()=>{
       for(const [code,n] of additions) picks.take[code]=(picks.take[code]||0)+n
       refresh()
-      compare()
       review.open=true
     })
     if(missing.length) button(results,'Copy missing cards',async()=>{
@@ -176,13 +206,13 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
       catch {const box=el('textarea');box.value=text;results.append(box);box.select()}
     })
   }
-  return {update(any) {
+  return {clearDeck, update(any) {
     const data=encode()
     if(data!==previous) {
       previous=data
       status.textContent=''
       output.replaceChildren()
-      results.replaceChildren()
+      summarize()
       if(shared) history.replaceState(null,'',shareUrl())
       else try {if(any) localStorage.setItem(storageKey,data);else localStorage.removeItem(storageKey)}
       catch {message.textContent='Picks could not be saved on this device.'}

@@ -2,6 +2,8 @@
 .pick-tools details,.pick-banner,.pick-message:not(:empty){padding:12px 0;border-bottom:1px solid var(--line)}
 .pick-tools summary,.pick-banner a,.pick-results strong,.pick-message{color:var(--gold);font-weight:600}
 .pick-tools summary{cursor:pointer}
+.pick-results strong{margin-right:12px}
+.pick-tools summary .pick-format{margin-left:8px;font-size:12px;font-weight:400;color:#c9bcae}
 .pick-tools p,.pick-review div div,.pick-results div{padding:6px 0}
 .dct .pick-tools select{width:auto;max-width:100%;margin:8px 8px 8px 0}
 .dct textarea{width:100%;display:block;resize:vertical;min-height:95px;padding:12px;background:var(--bg2);color:inherit;border:1px solid var(--b1);border-radius:8px;font-size:16px}
