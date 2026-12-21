@@ -17,6 +17,7 @@ for(const width of [1366,375]){
  const click=text=>p.getByText(text,{exact:true}).first().click()
  const review=p.locator('.pick-review')
  await p.goto(url)
+ assert.deepEqual(await p.getByRole("tab").allTextContents(),["Cards I Have Available","Cards I Am Missing"])
  await click('Check a deck list')
  await p.fill('.pick-deck textarea','3 BP01-030SR\n2 BP01-001\nbad line')
  await p.selectOption('.pick-deck select','exact')

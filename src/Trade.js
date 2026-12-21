@@ -7,7 +7,7 @@ import { tradeTools } from "./tradeTools.js"
  *
  * It reads the same published list as the Inventory embed, but shows no store at all: only the copies on hand and
  * the TCGplayer market price (used as a trade value). Visitors tick cards and print or download a 4 x 6 pick sheet.
- * When the list also has a `need` part (the cards still missing from the master set), a second tab "Cards I need"
+ * When the list also has a `need` part (the cards still missing from the master set), a second tab "Cards I Am Missing"
  * lets visitors pick cards they bring (up to 4 each); the bar and the sheet then compare both sides by market value.
  * Read only: the only network calls are one GET of the list and the card art. No cookies, no storage, no forms.
  * Data text only ever goes in through textContent / createTextNode; the static shell is the only markup string.
@@ -739,8 +739,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       var tabs = null, takeTab = null, needTab = null;
       if (hasNeed) {
         tabs = el('div', 'dct-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Trade lists');
-        takeTab = el('button', 'dct-tab', 'My trade list'); takeTab.type = 'button'; takeTab.setAttribute('role', 'tab'); takeTab.id = 'dct-tab-take';
-        needTab = el('button', 'dct-tab', 'Cards I need'); needTab.type = 'button'; needTab.setAttribute('role', 'tab'); needTab.id = 'dct-tab-need';
+        takeTab = el('button', 'dct-tab', 'Cards I Have Available'); takeTab.type = 'button'; takeTab.setAttribute('role', 'tab'); takeTab.id = 'dct-tab-take';
+        needTab = el('button', 'dct-tab', 'Cards I Am Missing'); needTab.type = 'button'; needTab.setAttribute('role', 'tab'); needTab.id = 'dct-tab-need';
         takeTab.setAttribute('aria-controls', 'dct-p-take'); needTab.setAttribute('aria-controls', 'dct-p-need');
         tabs.appendChild(takeTab); tabs.appendChild(needTab);
         listWrap.appendChild(tabs);
