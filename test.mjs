@@ -18,6 +18,9 @@ if(!path){
  await p.locator('#simulate').click()
  assert(await p.locator('.demoStage').isVisible())
  assert.equal(await p.locator('#ls-root iframe').count(),0)
+ await p.locator('.demoStage').waitFor({state:'hidden',timeout:5000})
+ assert(await p.locator('.ls-embeds').isVisible())
+ assert.equal(await p.locator('#ls-chatframe iframe').count(),1)
  await p.locator('#simulate').click()
  assert.equal(await p.locator('#ls-strip').getAttribute('aria-expanded'),'false')
  await p.locator('#rain').click()
@@ -28,6 +31,8 @@ if(!path){
  assert.equal(await p.locator('#ls-strip').getAttribute('aria-expanded'),'true')
  await p.locator("#simulate").click()
  await p.locator(".demoStage button").click()
+ assert(await p.locator('.ls-embeds').isVisible())
+ await p.locator('#simulate').click()
  assert.equal(await p.locator("#ls-strip").getAttribute("aria-expanded"),"true")
  await p.locator('[data-choice=midnight]').click()
 }

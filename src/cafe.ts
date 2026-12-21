@@ -30,7 +30,10 @@ rain.onclick = () => {
     const source=audio.createBufferSource()
     source.buffer=buffer
     source.loop=true
-    source.connect(audio.destination)
+    const volume=audio.createGain()
+    volume.gain.setValueAtTime(0,audio.currentTime)
+    volume.gain.linearRampToValueAtTime(0.25,audio.currentTime+1.2)
+    source.connect(volume).connect(audio.destination)
     source.start()
   }
   rain.setAttribute('aria-pressed',String(!!audio))
