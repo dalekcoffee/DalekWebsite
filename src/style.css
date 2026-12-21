@@ -1,0 +1,64 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e4b885;--line:#352d26;--panel:#151311;--serif:'Cormorant Garamond',Georgia,serif}
+body{margin:0;background:#0b0a09;color:#f7ecdc;font:16px/1.6 'DM Sans Variable',sans-serif}
+header,main,footer{width:min(1160px,92%);margin:auto}
+header,footer,nav,.actions,.filters,.switch{display:flex;align-items:center;gap:26px}
+header,footer{justify-content:space-between;padding:22px 0}
+header{margin-bottom:22px}
+footer{border-top:1px solid var(--line);margin-top:60px;color:#baad9e}
+a{color:inherit;text-decoration:none}
+a:hover,nav [aria-current],em,small,i,.brand span,article a{color:var(--gold)}
+.brand{display:flex;align-items:center;font:600 29px var(--serif)}
+.brand img{width:45px;margin-right:9px}
+nav,.actions,.outline,.primary{font-size:14px;font-weight:600}
+nav{color:#c6bab0}
+.primary,.outline,button,input,.switch a{display:inline-block;border:1px solid #514133;border-radius:32px;padding:10px 22px}
+.hero{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#19130f;display:flex;align-items:center;min-height:390px}
+.hero:before{content:'';position:absolute;inset:0 0 0 27%;background:url('/DalekWebsite/container04.jpg') center/cover;filter:sepia(.65);z-index:-2}
+.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#18120e 28%,transparent 76%),linear-gradient(0deg,#100b08bb,transparent 55%);z-index:-1}
+.copy{padding:48px 5%;width:56%}
+small{font:600 11px 'DM Sans Variable',sans-serif;text-transform:uppercase;letter-spacing:.19em}
+h1,h2,h3{font:600 clamp(54px,6.6vw,90px)/1 var(--serif);letter-spacing:-.045em;margin:10px 0 22px}
+h2{font-size:37px;margin:34px 0 20px;letter-spacing:-.025em}
+h2 a{float:right;font:14px/40px 'DM Sans Variable',sans-serif;color:var(--gold)}
+h3{font-size:29px;margin:12px 0;letter-spacing:-.015em}
+p{color:#cabfb4;max-width:52ch}
+.actions{margin-top:28px}
+.switch{position:absolute;top:20px;right:20px;gap:0;padding:4px;background:#100e0ce0;border:1px solid #ffffff30;border-radius:30px;font-size:13px}
+.switch a{padding:5px 16px;border:0}
+.primary,button[aria-pressed=true],html:not(.profile) .switch a:first-child,.profile .switch a:last-child{background:var(--gold);color:#1b1008}
+.primary:hover{color:#110d08;background:#ffe1b6}
+.profileOnly,.profile .cafeOnly{display:none}
+.profile .profileOnly{display:block}
+.profile .hero:before{background-image:url('/DalekWebsite/image10.jpg');background-position:center 57%}
+.pair,.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.pair>*{min-width:0}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.tile,.photo{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;overflow-wrap:anywhere}
+.tile:hover,button:hover{border-color:var(--gold)}
+.tile img{width:100%;height:215px;object-fit:contain;display:block;margin-bottom:16px}
+.photo{width:100%;padding:0}
+.filters{flex-wrap:wrap;gap:10px}
+button,input{background:var(--panel);color:inherit;font:inherit;font-size:14px;max-width:100%}
+button{cursor:pointer}
+body #hs-root #hs-wrapper{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px;font:600 12px 'DM Sans Variable',sans-serif;-webkit-text-stroke:0;letter-spacing:.07em;white-space:normal;color:#e8d4bd}
+#hs-root #hs-container{padding:20px 0;border-bottom:1px solid var(--line)}
+#hs-root :is(#hs-clock,.hs-row){width:auto;margin:0;flex-wrap:wrap}
+#hs-root :is(#hs-status,#hs-activity){background:transparent;box-shadow:none;border-width:1px;font-size:11px}
+body #ofs{--a:var(--gold);--b:var(--panel)}
+body #ofs #_c,body .dks-card{border:1px solid var(--line);border-radius:16px}
+body #ofs #_c{height:820px}
+body #dks-shelf{--dks-accent:var(--gold);--dks-card:var(--panel);--dks-tile:#211e1b}
+@media(max-width:800px){
+header{flex-wrap:wrap;gap:16px;margin-bottom:0}
+nav{order:3;width:100%;justify-content:space-between;gap:4px;font-size:13px}
+.pair{grid-template-columns:100%;gap:0}
+.hero:before{inset:0 0 auto;height:235px}
+.hero:after{background:linear-gradient(transparent 70px,#18120e 231px)}
+.copy{width:100%;padding:190px 6% 32px}
+.switch{top:8px;right:8px}
+h1{font-size:clamp(40px,11vw,70px)}
+.actions{gap:16px}
+.primary,.outline,button{padding:10px 15px}
+footer{font-size:12px}
+}

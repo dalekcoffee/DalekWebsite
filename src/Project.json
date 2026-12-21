@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Resomeow",
+    "url": "https://resomeow.com",
+    "description": "Resonite appreciation Channel"
+  },
+  {
+    "name": "OshiNetwork",
+    "url": "https://hub.oshi.social",
+    "description": "Free Services for fellow VR Creators"
+  },
+  {
+    "name": "UIX Studio",
+    "url": "https://uix.dalek.coffee",
+    "description": "A no install web based UIX builder"
+  },
+  {
+    "name": "Resopal",
+    "url": "https://resopal.dalek.coffee/",
+    "description": "Palworld deck Importer"
+  },
+  {
+    "name": "PW Counter",
+    "url": "https://pwcounter.dalek.coffee/",
+    "description": "A Palworld counter buddy"
+  }
+]

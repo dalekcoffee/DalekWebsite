@@ -1,0 +1,29 @@
+{
+  "name": "dalekwebsite",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dalekcoffee/DalekWebsite.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/dalekcoffee/DalekWebsite/issues"
+  },
+  "homepage": "https://github.com/dalekcoffee/DalekWebsite#readme",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "astro": "^6.4.8",
+    "playwright": "^1.66.1"
+  }
+}

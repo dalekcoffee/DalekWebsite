@@ -1,0 +1,40 @@
+---
+import Layout from '../Layout.astro'
+import data from '../stash-data.json'
+function collect(value:any):any[]{
+ if(!value||typeof value!=='object')return []
+ if(value.name)return [value]
+ return Object.values(value).flatMap(collect)
+}
+const groups={Coffee:data.coffee,Setup:data.setup,Merch:data.merch}
+const items=Object.entries(groups).flatMap(([category,g])=>collect(g).map(x=>({...x,category})))
+---
+<Layout title="Café Stash">
+<small>☾　Dalek’s picks</small><h1>Café <em>Stash</em></h1>
+<p>My coffee, gear and merch. As an Amazon Associate I earn from qualifying purchases.</p>
+<div class="filters">{['All',...Object.keys(groups),'Favorites'].map(x=><button>{x}</button>)}<input type="search" placeholder="Search the stash" aria-label="Search products"/></div>
+<p id="count" aria-live="polite"></p>
+<div class="grid">{items.map(x=><article class="tile" data-category={x.category} data-star={x.favorite?'yes':'no'}>
+<img loading="lazy" src={import.meta.env.BASE_URL+x.img} alt=""/>
+<small>{x.favorite?'★ ':''}{x.label||x.sub||x.category} {x.alt?'· Alt pick':''}</small>
+<h3>{x.name}</h3><p>{x.desc}</p>{x.note&&<p>{x.noteLabel} {x.note}</p>}
+{x.discontinued?'Discontinued':x.url&&<a href={x.url} rel="sponsored">View product ↗</a>}</article>)}</div>
+<script>
+const buttons=Array.from(document.querySelectorAll('button'))
+const search=document.querySelector('input')!
+let group=new URLSearchParams(location.search).get('category')||'All'
+if(!buttons.some(b=>b.textContent===group))group='All'
+function filter(){
+ let n=0
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(group===b.textContent)))
+ document.querySelectorAll('article').forEach(el=>{
+ el.hidden=!(group==='All'||group===el.dataset.category||group==='Favorites'&&el.dataset.star==='yes')||!el.textContent.toLowerCase().includes(search.value.trim().toLowerCase())
+ if(!el.hidden)n++
+ })
+ document.querySelector('#count')!.textContent=n?n+' item'+(n===1?'':'s'):'No matches. Try another search or category.'
+}
+buttons.forEach(b=>b.onclick=()=>{group=b.textContent!;filter()})
+search.oninput=filter
+filter()
+</script>
+</Layout>

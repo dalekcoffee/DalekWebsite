@@ -1,0 +1,17 @@
+---
+import Layout from '../Layout.astro'
+import links from '../Social.json'
+import projects from '../Project.json'
+export function getStaticPaths(){return ['links','about','projects'].map(page=>({params:{page}}))}
+const {page}=Astro.params
+const base=import.meta.env.BASE_URL
+const title={about:'About Dalek',links:'Social links',projects:'Projects'}[page]
+---
+<Layout title={title}>
+<small>☾　Midnight Café</small><h1>{title}</h1>
+{page==='about'?<div class="pair">
+<section><h2>Wolf boy, raised by cats.</h2><p>He/him · August 24 · Virgo</p><p>You might hear the occasional meow. I work in IT and use Resonite to bring my love of cinematography, acting and virtual production together.</p><p>I’m an old soul who values small groups and a quiet coffee over loud crowds. I keep public spaces SFW and general hangouts 18+. I prefer friends 23 and up.</p><a class="primary" href={base+'stash/?category=Setup'}>Explore my setup →</a></section>
+<img class="photo" src={base+'image10.jpg'} alt="Dalek’s microphone and studio lighting"/></div>:
+<div class="grid">{(page==='links'?links:projects).map(x=><a href={x.url} class="tile"><h3>{x.name} ↗</h3>{x.description||new URL(x.url).hostname}</a>)}</div>}
+{page==='projects'&&<><h2>Blog</h2><div id="bl-root"></div><script is:inline defer src={base+'Blog.js'}></script></>}
+</Layout>

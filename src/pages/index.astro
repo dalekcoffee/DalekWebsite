@@ -1,0 +1,32 @@
+---
+import Layout from '../Layout.astro'
+const base=import.meta.env.BASE_URL
+---
+<Layout title="Midnight Café">
+<Fragment slot="head">
+<link rel="stylesheet" href={base+'media-shelf.css'}/>
+<link rel="stylesheet" href={base+'oshi-timeline.css'}/>
+</Fragment>
+<script is:inline>
+const profile=new URLSearchParams(location.search).get('view')==='profile';
+document.documentElement.classList.toggle('profile',profile);
+</script>
+<div class="hero">
+<div class="switch"><a href="?view=cafe">Café</a><a href="?view=profile">Profile</a></div>
+<div class="copy">
+<div class="cafeOnly"><small>☾　Welcome to the</small><h1>Midnight <em>Café</em></h1>
+<p>I’m Dalek, your resident wolf boy VTuber. <br/>Grab a coffee and see what’s on tonight.</p></div>
+<div class="profileOnly"><small>✦　Wolf boy VTuber　 /　 He/Him</small><h1>Hi, I’m <em>Dalek.</em></h1>
+<p>I work in IT, build tools for VR creators and make videos in Resonite. Raised by cats, fueled by espresso.</p></div>
+<div class="actions"><a class="primary" href="https://discord.com/invite/h6JerzYnpY">Join Discord ↗</a><a href={base+'about/'}>About me　→</a></div>
+</div></div>
+<div id="hs-root"></div>
+<div id="ls-root" data-beam="off" data-platforms="Twitch,TikTok"></div>
+<div class="profileOnly"><h2>Explore my work</h2>
+<div class="grid">{[['Projects','Tools for virtual worlds','projects'],['Social links','Where to find me','links'],['Café Stash','Coffee, merch & gear','stash']].map(([n,d,p])=><a class="tile" href={base+p+'/'}><small>{d}</small><h3>{n} ↗</h3></a>)}</div></div>
+<div class="pair">
+<section><h2><i>♫</i> On my shelf</h2><div id="dks-shelf"></div></section>
+<section><h2><i>✧</i> Café chatter <a href="https://oshi.social/@dalekcoffee">Oshi.social ↗</a></h2><div id="ofs-root"></div></section>
+</div>
+{['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'}></script>)}
+</Layout>
