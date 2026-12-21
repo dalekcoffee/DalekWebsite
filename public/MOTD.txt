@@ -2,7 +2,7 @@
 # A random global or status-specific message is chosen per visit.
 [global]
 good morning! :nkoHappy:
-sometimes I meow :catPlay:
+mao mao! :catPlay:
 let's get some cofe :nkoCoffee:
 Pspsps :catPlay:
 makin cofe, brb ☕:tiredkitty:
