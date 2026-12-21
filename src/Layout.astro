@@ -25,9 +25,14 @@ const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projec
 <slot name="head"/>
 </head>
 <body>
-<header><a class="brand" href={base}><svg class="steam" aria-hidden="true" viewBox="0 0 42 40">
-<path d="M12 38 C18 27 1 24 11 12"/><path d="M21 36 C35 21 10 17 24 2"/><path d="M29 38 C39 28 23 23 34 12"/>
-</svg><img src={base+'image02.png'} alt=""/>Dalek<span>.coffee</span></a>
+<div id="backdrop" aria-hidden="true">
+  <div class="skyline">{Array.from({length:45},(_,i)=>
+    <span style={'--height:'+(5+(i*17+i*i*3)%23)+'vh;--light:'+(0.08+i%5*.045)}></span>
+  )}</div>
+  <div class="mist"></div>
+  <div id="air">{Array.from({length:84},(_,i)=><i style={'left:'+((i*37)%101)+'%;animation-delay:-'+(i*1.73)+'s;--speed:'+(0.8+i%8*.1)+';opacity:'+(0.15+i%6*.06)}></i>)}</div>
+</div>
+<header><a class="brand" href={base}><img src={base+'image02.png'} alt=""/>Dalek<span>.coffee</span></a>
 <nav>{nav.map(([label,path])=><a href={base+path} aria-current={Astro.url.pathname===base+path?'page':undefined}>{label}</a>)}</nav>
 <a class="outline" href="https://www.twitch.tv/dalekcoffee">Twitch</a></header>
 <main>

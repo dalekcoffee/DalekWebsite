@@ -1,6 +1,6 @@
 const root=document.documentElement
 const fields=Array.from(document.querySelectorAll<HTMLSelectElement>('.atmosphere select'))
-const [mode,period,weather,season]=fields
+const [mode,period,weather,season,scene]=fields
 const output=document.getElementById('conditions')!
 const params=new URLSearchParams(location.search)
 for(const el of fields){
@@ -34,6 +34,7 @@ function render(){
   const zone='America/Chicago'
   const hour=Number(now.toLocaleString('en-US',{timeZone:zone,hour:'numeric',hourCycle:'h23'}))
   const month=Number(now.toLocaleString('en-US',{timeZone:zone,month:'numeric'}))
+  root.dataset.scene=scene.value
   let sky='',effect='',text=''
   if(mode.value==='weather'){
     sky=period.value==='auto'?(hour<5?'Night':hour<10?'Morning':hour<17?'Day':hour<20?'Sunset':'Night'):period.value
