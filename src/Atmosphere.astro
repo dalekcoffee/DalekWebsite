@@ -1,4 +1,4 @@
-<div class="atmosphere">
+<div class="atmosphere" hidden>
  <label>Atmosphere
   <select id="mode"><option value="off">Classic</option><option value="weather">Time & weather</option><option value="season" selected>Seasons</option></select>
  </label>
@@ -39,7 +39,7 @@
 </div>
 <script src="./atmosphere.ts"></script>
 <style is:global>
-.atmosphere{display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;margin:-8px auto 22px;color:#c8bcad;font-size:13px}
+.atmosphere:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;margin:-8px auto 22px;color:#c8bcad;font-size:13px}
 .atmosphere select{margin-left:6px;background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--gold);padding:7px;font:inherit}
 .atmosphere a{text-decoration:underline}
 #conditions:empty{display:none}

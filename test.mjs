@@ -22,6 +22,8 @@ for(const zone of ['watch','fav']){
 await p.evaluate(()=>sessionStorage.clear())
 for(const path of ['','?view=profile','stash/','about/','links/','projects/']){
 await p.goto(base+path)
+assert.equal(await p.locator("header a[href*=twitch]").count(),0)
+assert(await p.locator(".atmosphere").isHidden())
 console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))
 assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
 if(!path){
@@ -34,6 +36,8 @@ if(!path){
  const month=Number(new Date().toLocaleString("en-US",{timeZone:"America/Chicago",month:"numeric"}))
  assert.equal(await p.locator("html").getAttribute("data-effect"),["Snow","Spring","Summer","Autumn"][Math.floor(month%12/3)])
  assert.equal(await p.locator("#air").evaluate(el=>getComputedStyle(el).zIndex),"2")
+ await p.goto(base+"?debug=1")
+ assert(await p.locator(".atmosphere").isVisible())
  for(const scene of scenes){
    if(scene==='roast'){
      await p.locator('#scenery').evaluate(async el=>{

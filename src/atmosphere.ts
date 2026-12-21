@@ -4,9 +4,11 @@ const fields=Array.from(document.querySelectorAll<HTMLSelectElement>('.atmospher
 const [mode,period,weather,season,scene]=fields
 const output=document.getElementById('conditions')!
 const params=new URLSearchParams(location.search)
+const debug=params.get("debug")==="1"
+document.querySelector<HTMLElement>(".atmosphere")!.hidden=!debug
 for(const el of fields){
   let value=params.get(el.id)
-  try {value ||= sessionStorage.getItem('cafe:'+el.id)} catch {}
+  if(debug) try {value ||= sessionStorage.getItem('cafe:'+el.id)} catch {}
   if(value && Array.from(el.options).some(o=>o.value===value)) el.value=value
   el.onchange=()=>{
     const url=new URL(location.href)
@@ -35,7 +37,7 @@ async function forecast(){
   render()
 }
 function render(){
-  for(const el of fields)try{sessionStorage.setItem('cafe:'+el.id,el.value)}catch{}
+  if(debug) for(const el of fields)try{sessionStorage.setItem('cafe:'+el.id,el.value)}catch{}
   document.querySelectorAll<HTMLElement>('[data-mode]').forEach(el=>el.hidden=el.dataset.mode!==mode.value)
   const now=new Date()
   const zone='America/Chicago'
