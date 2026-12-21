@@ -85,14 +85,15 @@ body #hs-root #hs-wrapper{max-width:100%}
 .group0 .destination:first-child{grid-row:span 3;flex-direction:column;align-items:start;justify-content:end;background:linear-gradient(0deg,#100c09 4%,#110e0933),url('/DalekWebsite/DalekCafe.jpg') center/cover}
 .group0 .destination:first-child strong{font-size:40px}
 .work{margin-top:34px;grid-template-columns:repeat(6,1fr)}
-.work a{gap:12px;grid-column:span 2;flex-direction:column;align-items:stretch;padding:0;overflow:hidden}
+.work a{grid-column:span 2;padding:16px 18px;gap:16px}
 .work a:nth-child(-n+2){grid-column:span 3}
-.poster{display:grid;place-items:center;height:144px;background:radial-gradient(ellipse,color-mix(in srgb,var(--ink) 32%,transparent),transparent 75%),repeating-linear-gradient(135deg,#ffffff06 0 1px,transparent 1px 14px)}
-.poster img{width:68%;height:108px;object-fit:contain;filter:drop-shadow(0 8px 16px #0007)}
-.poster code{color:var(--ink);font-size:37px}
-.details{padding:2px 22px 20px;display:flex;flex-direction:column;flex:1}
-.details h3{font-size:32px;margin-bottom:0}
-.details strong{margin-top:auto;color:var(--ink)}
+.poster{display:grid;place-items:center;flex:0 0 60px}
+.poster img{width:56px;height:56px;object-fit:contain}
+.poster code{color:var(--ink);font-size:14px;white-space:nowrap}
+.details{flex:1;font-size:14px;line-height:1.45}
+.details h3{font-size:27px;margin:4px 0}
+.details strong{display:block;margin-top:5px;color:var(--ink)}
+@media(max-width:480px){.work a{padding:14px;gap:10px}.poster{flex-basis:46px}.poster img{width:42px;height:42px}.poster code{font-size:11px}}
 .destination:hover,.work a:hover{border-color:var(--ink);transform:translateY(-3px);color:var(--ink)}
 @media(max-width:900px){.group1,.group2{grid-template-columns:repeat(2,1fr)}.work a{grid-column:span 3}}
 @media(max-width:800px){
@@ -153,7 +154,7 @@ body #bl-root #bl-card{--blog:var(--gold);--bg:var(--panel);--bg2:#201917;--b2:v
 .bio .photo{max-height:280px;object-fit:cover}
 .bio p{overflow-wrap:anywhere;line-height:1.8}
 @media(prefers-reduced-motion:no-preference){
- main{animation:enterCafe .55s cubic-bezier(.2,.8,.3,1) both}
+ main{animation:enterCafe .55s cubic-bezier(.2,.8,.3,1) backwards}
 }
 @keyframes enterCafe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .destination .siteIcon,.destination svg{width:27px;height:27px;object-fit:contain;flex:none}
