@@ -37,7 +37,12 @@ if(!path){
  const month=Number(new Date().toLocaleString("en-US",{timeZone:"America/Chicago",month:"numeric"}))
  assert.equal(await p.locator("html").getAttribute("data-effect"),["Snow","Spring","Summer","Autumn"][Math.floor(month%12/3)])
  assert.equal(await p.locator("#air").evaluate(el=>getComputedStyle(el).zIndex),"2")
+ await p.route("**/MOTD.txt",r=>r.fulfill({body:"Plotting things"}))
  await p.goto(base+"?debug=1")
+ await p.locator(".copy #hs-motd-text").filter({hasText:"I’m Dalek, and I’m plotting things"}).waitFor({timeout:5000})
+ const clock=await p.locator("#hs-clock").boundingBox()
+ const badge=await p.locator("#hs-status").boundingBox()
+ assert(badge.y>=clock.y+clock.height)
  assert(await p.locator(".atmosphere").isVisible())
  for(const scene of scenes){
    if(scene==='roast'){

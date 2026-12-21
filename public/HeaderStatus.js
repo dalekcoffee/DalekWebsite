@@ -66,9 +66,6 @@
           '<span data-role="activity-text"></span>' +
         '</span>' +
       '</div>' +
-      '<div id="hs-motd-row" class="hs-row hs-hidden">' +
-        '<span id="hs-motd-text"></span>' +
-      '</div>' +
     '</div></div>';
 
   var clockEl    = mount.querySelector('#hs-clock');
@@ -78,8 +75,7 @@
   var actEl      = mount.querySelector('#hs-activity');
   var actIcon    = actEl.querySelector('[data-role="activity-icon"]');
   var actText    = actEl.querySelector('[data-role="activity-text"]');
-  var motdRow    = mount.querySelector('#hs-motd-row');
-  var motdText   = mount.querySelector('#hs-motd-text');
+  var motdText = document.getElementById('hs-motd-text');
 
   /* ── CLOCK ── */
   var STATUS_MAP = {
@@ -296,10 +292,17 @@
   }
 
   function showMotd(line) {
-    if (!line) return;
+    if (!line || !motdText) return;
+    // Only join phrases that read naturally in the first person.
+    if (/^(Plotting things|Probably sleeping|At the long day factory|Makin cofe)\b/i.test(line)) {
+      line = 'I’m Dalek, and I’m ' + line[0].toLowerCase() + line.slice(1);
+    } else if (/^I 💖/.test(line)) {
+      line = 'I’m Dalek, and ' + line;
+    } else {
+      line = 'I’m Dalek. ' + line;
+    }
     function show(map) {
       motdText.innerHTML = renderMotd(line, map || {});
-      motdRow.classList.remove('hs-hidden');
     }
     // Only hit the emoji API when this line actually uses a shortcode.
     if (/:[a-zA-Z0-9_.@-]+:/.test(line)) {
