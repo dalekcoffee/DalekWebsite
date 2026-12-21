@@ -44,7 +44,7 @@
 .dks-filters{margin-bottom:12px}
 .dks-tab,.dks-chip,.dks-btn{font:600 13px/1.3 'DM Sans Variable',sans-serif;color:var(--muted);background:transparent;padding:7px 9px;border:1px solid transparent;border-radius:8px;transition:background .15s,color .15s,border-color .15s}
 .dks-chip,.dks-btn{background:#201b16;border-color:#493b2e}
-.dks-tab:is(.active,:hover),.dks-chip:is(.active,:hover),.dks-btn:hover{background:#32261c;color:var(--gold);border-color:#896842}
+.dks-tab:is(.active,:hover),.dks-chip:is(.active,:hover){background:#32261c;color:var(--gold);border-color:#896842}
 
 /* Top listens */
 .dks-list{max-height:468px;overflow-y:auto;scrollbar-gutter:stable;padding-right:4px}
@@ -152,3 +152,14 @@ details[open] :is(.dks-row-title,.dks-row-artist){white-space:normal;overflow-wr
   .dks-np-dot{animation:none}
   .dks-caret,.dks-prompt,.dks-detail,.dks-bar-fill,.dks-row-btns,.dks-poster,.dks-btn,.dks-tab,.dks-np-body,.dks-detail .dks-btns,.dks-chip,.dks-spoiler{transition:none}
 }
+
+/* Keep each service recognizable even if its icon fails to load. */
+.dks-btn[data-platform=youtube]{--brand:#ff0000;--ink:#fff;--invert:1}
+.dks-btn[data-platform=imdb]{--brand:#f5c518}
+.dks-btn[data-platform=simkl]{--brand:#111827;--ink:#fff;--invert:1;--edge:#667797}
+.dks-btn[data-platform=crunchyroll]{--brand:#f47521}
+.dks-btn[data-platform=spotify]{--brand:#1db954}
+.dks-btn[data-platform=soundcloud]{--brand:#ff5500}
+.dks-btn[data-platform=genius]{--brand:#ffe24b}
+.dks-btn:is(:hover,:focus-visible,:active){background:var(--brand);border-color:var(--edge,var(--brand));color:var(--ink,#000)}
+.dks-btn:is(:hover,:focus-visible,:active) img{filter:brightness(0) invert(var(--invert,0))}

@@ -109,6 +109,7 @@
       if (!safeUrl(d.href)) continue;
       var a = document.createElement('a');
       a.className = 'dks-btn';
+      a.dataset.platform = d.icon;
       a.href = d.href;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
