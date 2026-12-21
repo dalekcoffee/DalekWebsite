@@ -161,18 +161,18 @@
       /* fullscreen control - a single theater toggle, in the chat header */
       '.ls-fs-btn{display:inline-flex;align-items:center;justify-content:center;width:46px;flex-shrink:0;padding:0;background:none;border:none;color:rgba(255,255,255,.55);cursor:pointer;font-family:inherit;transition:background .2s,color .2s,box-shadow .2s}',
       '.ls-fs-btn svg{width:17px;height:17px;display:block}',
-      '.ls-fs-btn:hover,.ls-fs-btn:active{color:var(--brand,#fff);background:#141414}',
-      '.ls-fs-btn:focus-visible{outline:2px solid var(--brand,#fff);outline-offset:-2px}',
+      ".ls-fs-btn:is(:hover,:active,:focus-visible){color:var(--gold);background:#392b20}",
+      '.ls-fs-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}',
       /* right-aligned (dead space to its left). Shows the expand glyph when closed */
       /* and swaps in place to the X when in theater mode - same control, one icon. */
-      '.ls-theater-btn{position:absolute;top:0;right:0;bottom:0;width:56px;z-index:2;--brand:#a970ff}',
+      '.ls-theater-btn{position:absolute;top:0;right:0;bottom:0;width:56px;z-index:2}',
       '.ls-theater-btn svg{width:24px;height:24px}',
       '.ls-fs-btn .fs-i-close{display:none}',
       '.ls-theater-btn.is-active .fs-i-expand{display:none}',
       '.ls-theater-btn.is-active .fs-i-close{display:block}',
       /* chat show/hide - ONE toggle in the chat header (left of the CTA, mirrors the close */
       /* on the right). The header bar stays put in every state; only the messages collapse. */
-      '.ls-chat-toggle{position:absolute;top:0;left:0;bottom:0;width:56px;z-index:2;--brand:#5b9bd5}',
+      '.ls-chat-toggle{position:absolute;top:0;left:0;bottom:0;width:56px;z-index:2}',
       '.ls-chat-toggle svg{width:22px;height:22px}',
       '.ls-chat-toggle .fs-i-chat-show{display:none}',
       '.ls-embeds.ls-chat-hidden .ls-chat-toggle .fs-i-chat-hide{display:none}',
@@ -187,9 +187,6 @@
         '.ls-embeds.ls-chat-hidden .ls-vtabs{padding-right:var(--lsChatW)}',
         '.ls-embeds.ls-chat-hidden .ls-chat{position:absolute;top:0;right:0;bottom:auto;width:var(--lsChatW);min-width:0;height:var(--tabH);border-top:none;z-index:3}',
       '}',
-      /* one-shot attention pulse (3 slow cycles ~= 5s); fired on open / enter / exit */
-      '.ls-theater-btn.ls-fs-pulse{animation:ls-fs-pulse 1.667s ease-out 3}',
-      '@keyframes ls-fs-pulse{0%{box-shadow:0 0 0 0 rgba(169,112,255,.5);background:#0c0c0c;color:rgba(255,255,255,.55)}40%{background:#171029;color:#a970ff}70%{box-shadow:0 0 0 10px rgba(169,112,255,0)}100%{box-shadow:0 0 0 0 rgba(169,112,255,0);background:#0c0c0c;color:rgba(255,255,255,.55)}}',
       /* fullscreen states - driven by our own classes so the same CSS covers the */
       /* native Fullscreen API and the iOS fixed-position fallback below */
       '.ls-pseudofs{position:fixed;top:0;left:0;width:100%;height:100%;max-width:none;z-index:2147483646;background:#000}',
@@ -572,7 +569,6 @@
       if (sk) sk.remove();
     });
     chatSlot.appendChild(cf);
-    setTimeout(pulseTheaterBtn, 700);       /* embed just opened - hint the theater toggle */
   }
 
   /* ── TAB SWITCHING ── */
@@ -639,17 +635,6 @@
   var fsActive   = null;                 /* {el, mode, pseudo} or null */
   var fsPendingEl = null, fsPendingMode = null;
 
-  /* One-shot 5s pulse to hint the toggle is interactive - fired when the embed first
-     opens and on each theater enter/exit. No repeating loop; just a gentle nudge. */
-  var fsPulseTimer = null;
-  function pulseTheaterBtn() {
-    if (!theaterBtn) return;
-    theaterBtn.classList.remove('ls-fs-pulse');
-    void theaterBtn.offsetWidth;          /* reflow so re-adding restarts the animation */
-    theaterBtn.classList.add('ls-fs-pulse');
-    if (fsPulseTimer) clearTimeout(fsPulseTimer);
-    fsPulseTimer = setTimeout(function () { theaterBtn.classList.remove('ls-fs-pulse'); }, 5000);
-  }
 
   function fsSupported(el) { return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen); }
   function fsRequest(el) { return (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen).call(el); }
@@ -660,13 +645,11 @@
     el.classList.add('ls-fs-' + mode);
     document.documentElement.classList.add('ls-fs-lock');
     updateFsBtns();         /* swaps the toggle's glyph to the X via .is-active */
-    pulseTheaterBtn();      /* fullscreen opened - pulse the (now X) close button */
   }
   function clearFsClasses(el, mode) {
     el.classList.remove('ls-fs-' + mode, 'ls-pseudofs');
     document.documentElement.classList.remove('ls-fs-lock');
     updateFsBtns();
-    pulseTheaterBtn();      /* fullscreen closed - pulse the (now expand) toggle */
   }
   function enterPseudo(el, mode) {
     fsActive = { el: el, mode: mode, pseudo: true };
