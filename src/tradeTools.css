@@ -1,0 +1,14 @@
+.pick-tools{padding:0 16px;overflow-wrap:anywhere}
+.pick-tools details,.pick-banner,.pick-message:not(:empty){padding:12px 0;border-bottom:1px solid var(--line)}
+.pick-tools summary,.pick-banner a,.pick-results strong,.pick-message{color:var(--gold);font-weight:600}
+.pick-tools summary{cursor:pointer}
+.pick-tools p,.pick-review div div,.pick-results div{padding:6px 0}
+.dct .pick-tools select{width:auto;max-width:100%;margin:8px 8px 8px 0}
+.dct textarea{width:100%;display:block;resize:vertical;min-height:95px;padding:12px;background:var(--bg2);color:inherit;border:1px solid var(--b1);border-radius:8px;font-size:16px}
+.dct .pick-tools button{padding:10px 14px;margin:6px 8px 6px 0;font-weight:600}
+.pick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pick-actions button:disabled{opacity:.4;cursor:default}
+.pick-results:not(:empty){padding:10px 0;max-height:330px;overflow:auto}
+.pick-output,.dct-sel .pick-message{flex-basis:100%;min-width:0}
+.pick-output:empty,.pick-message:empty{display:none}
+.pick-output img{display:block;margin:auto;max-width:100%;height:auto;image-rendering:pixelated}

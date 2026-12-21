@@ -1,3 +1,4 @@
+import { tradeTools } from "./tradeTools.js"
 /*! Midnight Café copy of https://dalekcoffee.github.io/cafecarrdsite/Trade/embed.js
  * The list address is read from data-src on the mount div (fallback: data-src on the script tag); it is never
  * stored in this file and must be https:// (a relative address only works on the preview page, github.io, localhost
@@ -28,8 +29,8 @@
   var COLOURS = { Red: '#e06a6a', Blue: '#6aa8e0', Green: '#7cc98a', Purple: '#b38be0', Colorless: '#b9bfd0' };
   var COLOUR_ORDER = ['Red', 'Blue', 'Green', 'Purple', 'Colorless'];
   // Lowest to highest. OSR and TSR share a tier, and so do TD and S (same order as the Inventory embed).
-  var RARITIES = ['TD', 'S', 'C', 'U', 'R', 'PR', 'RR', 'TSR', 'OSR', 'SR', 'SP', 'SSP', 'TSP', 'SSS'];
-  var TIER = { TD: 0, S: 0, C: 1, U: 2, R: 3, PR: 4, RR: 5, TSR: 6, OSR: 6, SR: 7, SP: 8, SSP: 9, TSP: 10, SSS: 11 };
+  var RARITIES = ['TD', 'S', 'C', 'U', 'R', 'TDR', 'PR', 'RR', 'TSR', 'OSR', 'SR', 'SP', 'SSP', 'TSP', 'SSS'];
+  var TIER = { TD: 0, S: 0, C: 1, U: 2, R: 3, TDR: 3, PR: 4, RR: 5, TSR: 6, OSR: 6, SR: 7, SP: 8, SSP: 9, TSP: 10, SSS: 11 };
   var SORTS = [
     ['rarity-low', 'Rarity (lowest first)'],
     ['rarity', 'Rarity (highest first)'],
@@ -793,6 +794,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           sum.appendChild(el('span', null, diffLine(takeT, bringT, true)));
         }
         setBtn(clearPicks, !any); setBtn(printBtn, !any); setBtn(dlBtn, !any);
+        tools.update(any);
       }
 
       // ---- the zoom view: one dialog inside the embed, reused for every card ----
@@ -1182,6 +1184,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         });
       });
 
+      const tools = tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh() {
+        Object.values(panes).forEach(pane => pane.refresh());
+        refreshBar();
+      }});
       return { render: function () { panes.take.render(); if (panes.bring) panes.bring.render(); refreshBar(); } };
     }
 

@@ -1,7 +1,6 @@
 ---
 import Layout from '../Layout.astro'
 import links from '../Social.json'
-const base=import.meta.env.BASE_URL
 const collection=links.find(link=>link.name==='Palify Collection')
 ---
 <Layout title="Trading">
@@ -11,7 +10,7 @@ const collection=links.find(link=>link.name==='Palify Collection')
   <p>I’d love to trade if you have anything on my <strong>Cards I need</strong> list. If you’d rather buy cards outright, that’s fine too. Whatever helps!</p>
   {collection && <a class="collection" href={collection.url}>Browse my Palify collection</a>}
   <div id="dc-trade" data-src="https://n8n.bakalabs.dev/webhook/palcafe-card-list" data-title="Trade pick list"></div>
-  <script is:inline defer src={base+'Trade.js?v=2'}></script>
+  <script>import "../Trade.js"</script>
 </Layout>
 <style>
   .collection{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
