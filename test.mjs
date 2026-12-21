@@ -70,6 +70,9 @@ if(!path){
 }
 if(path==="about/")assert.equal(await p.locator(".bio .primary").getAttribute("href"),"/DalekWebsite/stash/?category=Setup")
 if(path==='links/'){
+ const cards=await p.locator(".group1 a:first-child,.group2 a:first-child").evaluateAll(nodes=>nodes.map(node=>{const css=getComputedStyle(node);return [css.width,css.backgroundColor,css.border,css.borderRadius,css.padding]}))
+ assert.equal(cards.length,2)
+ assert.deepEqual(cards[0],cards[1])
  const fed=p.locator('[data-network=Fediverse]')
  await fed.hover()
  assert.equal(await fed.locator('.fedi-color').evaluate(e=>getComputedStyle(e).opacity),'1')

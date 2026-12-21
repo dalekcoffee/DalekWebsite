@@ -47,8 +47,8 @@
 body{isolation:isolate}
 #backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;--horizon:#543728;--sky:#181513}
 #backdrop{background:radial-gradient(ellipse 115% 74% at 50% 88%,var(--horizon),transparent),linear-gradient(var(--sky),#100e0d)}
-#scenery{position:absolute;inset:0;overflow:hidden}
-#backdrop .scene-shade{position:absolute;inset:0;background:rgb(7 6 5 / 72%)}
+#scenery{position:absolute;inset:-12px;overflow:hidden;filter:blur(4px)}
+#backdrop .scene-shade{position:absolute;inset:0;background:rgb(7 6 5 / 82%)}
 #scenery svg{mask-image:linear-gradient(to right,black 0%,black min(24%,28vh),transparent min(50%,43vh));overflow:visible;position:absolute;inset:0;width:100%;height:100%}
 #scenery svg:last-child{transform:scaleX(-1)}
 #backdrop{--sky:#151723;--horizon:#804333}
