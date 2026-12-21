@@ -764,72 +764,22 @@
     strip.setAttribute('aria-expanded',String(open));
     card.querySelector('.ls-body').inert = !open;
     card.classList.toggle('ls-open', open);
-    if (card.classList.contains('intro')) return;
     if (open) loadIframes();
     if (open === wasOpen) return;
     if (open) resumePlayers(); else stopPlayers();
   }
 
-  const demo = document.getElementById('simulate');
-  let preview = false;
-  let savedOverride = null;
-  const stage = document.createElement('div');
-  stage.className = 'demoStage';
-  stage.innerHTML = '<small>Live preview · Only you can see this</small><strong>Dalek is live!</strong><span>Grab a coffee and settle in. ♡</span><button type="button">Skip to player</button>';
-  let introTimer;
-  function revealPlayer() {
-    clearTimeout(introTimer);
-    if (!card.classList.contains('intro')) return;
-    if (stage.contains(document.activeElement)) strip.focus({preventScroll:true});
-    card.classList.remove('intro');
-    if (isOpen()) {
-      loadIframes();
-      resumePlayers();
-    }
-  }
-  stage.querySelector('button').onclick = revealPlayer;
-  card.querySelector('.ls-body').prepend(stage);
   function paintLive() {
-    const live = preview || currentlyLive;
+    const live = currentlyLive;
     document.body.classList.toggle('onAir',live);
-    card.classList.toggle('demo',preview);
     dot.className = live ? 'ls-dot ls-live' : 'ls-dot';
-    statusEl.textContent = preview ? 'Live preview' : live ? 'Live now' : 'Stream offline';
+    statusEl.textContent = live ? 'Live now' : 'Stream offline';
     strip.setAttribute('aria-live','polite');
-    demo.textContent = preview ? '■　End preview' : '◉　Simulate live';
-    demo.setAttribute('aria-pressed',String(preview));
-    demo.disabled = currentlyLive && !preview;
   }
-  demo.onclick = () => {
-    if (!preview) {
-      savedOverride = userOverride;
-      if (isOpen()) stopPlayers();
-    }
-    preview = !preview;
-    paintLive();
-    if (preview) {
-      card.classList.add('intro');
-      applyOpenState(true);
-      introTimer = setTimeout(revealPlayer, 3000);
-      requestAnimationFrame(() => { if (preview) strip.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"}); });
-    } else {
-      clearTimeout(introTimer);
-      card.classList.remove('intro');
-      userOverride = savedOverride;
-      const reopen = userOverride === null ? currentlyLive : userOverride;
-      const alreadyOpen = isOpen();
-      applyOpenState(reopen);
-      if (reopen && alreadyOpen) resumePlayers();
-      demo.focus({preventScroll:true});
-    }
-  };
   function setLive(isLive) {
     if (isLive !== currentlyLive) { userOverride = null; }
-    const currentlyLiveBeforePoll = currentlyLive;
     currentlyLive = isLive;
-    if (preview && isLive !== currentlyLiveBeforePoll) savedOverride = null;
     paintLive();
-    if (preview) return;
     if (userOverride === null) { applyOpenState(isLive); }
   }
 
@@ -837,7 +787,6 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); strip.click(); }
   });
   strip.addEventListener('click', function () {
-    if (preview) return applyOpenState(!isOpen());
     userOverride = !isOpen();
     applyOpenState(userOverride);
   });
