@@ -15,7 +15,7 @@ document.documentElement.classList.toggle('profile',profile);
 <div class="hero">
 <div class="copy">
 <div class="cafeOnly"><h1>Welcome to the <em>Café</em></h1>
-<p><span id="hs-motd-text">I’m Dalek, the café owner.</span> <br/>Grab a coffee and see what’s on tonight.</p></div>
+<p><span id="hs-motd-text">Hi! I'm Dalek, <span id="hs-message">the café owner.</span></span> <br/>Grab a coffee and see what’s on tonight.</p></div>
 <div class="profileOnly"><small>✦　Wolf dude VTuber　 /　 He/Him</small><h1>Hi, I’m <em>Dalek.</em></h1>
 <p>I work in IT, build tools for VR creators and make videos in Resonite. Raised by cats, fueled by espresso.</p></div>
 <div id="hs-root"></div>
@@ -41,5 +41,5 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
 <section aria-label="Media shelf"><div id="dks-shelf"></div></section>
 <section aria-label="Fediverse"><div id="ofs-root"></div></section>
 </div>
-{['HeaderStatus.js?v=3','Livestream.js?v=3','media-shelf.js?v=midnight-2','oshi-timeline.js'].map(file=><script is:inline defer src={base+file}></script>)}
+{['HeaderStatus.js?v=4','Livestream.js?v=3','media-shelf.js?v=midnight-2','oshi-timeline.js'].map(file=><script is:inline defer src={base+file}></script>)}
 </Layout>

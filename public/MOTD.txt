@@ -1,0 +1,41 @@
+# Each line follows "Hi! I'm Dalek, " in the homepage banner.
+# A random global or status-specific message is chosen per visit.
+[global]
+good morning! :nkoHappy:
+sometimes I meow :catPlay:
+let's get some cofe :nkoCoffee:
+I respond to pspsps :catPlay:
+makin cofe, brb ☕:tiredkitty:
+welcome in! :nkoPat:
+I'm plotting things :nkoEvil:
+you're under arrest! :nkoGun: :nkoJail:
+everything is fine :nkoFine:
+:kyuFire: bringer of doom :kyuFire:
+
+[working]
+currently at the long day factory :bugcatWork: :tiredkitty:
+please make it stoppppp :msTeams: :NOOO:
+I just work here :nkoSus:
+
+[online]
+wanna go for walkies? :happyPuppy:
+:PeepoHacker: COMPUTA, explode whoever reads this :nkoSus: :boomb:
+a verified :pawified: coffee wolf :ahwooCoffee:
+I 💖 :protoflux:
+I 💖 :blender:
+I 💖 :booth: babes
+the biggest Lasyusha simp :nkoBlush:
+Katress my beloved :nkoLove:
+
+[away]
+is it nap time? :nkoSleep:
+probably sleeping :nkoSleep:
+:kyuRun: escaped the nursing home :PeepoRun:
+
+# 1% chance per visit.
+[rare]
+you've unlocked my rare dialogue
+nobody will believe you saw this
+three cats in a trench coat
+legally required to tell you I'm a wolf
+this is my shiny variant
