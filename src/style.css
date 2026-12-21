@@ -67,9 +67,8 @@ footer{font-size:12px}
 .themes{display:flex;justify-content:center;gap:6px;margin:-12px auto 24px}
 .themes button{padding:8px 14px;font-size:13px;background:transparent;color:#d1c8bf}
 .themes button:before{content:'';display:inline-block;border-radius:50%;width:8px;height:8px;background:#e4b885;margin-right:8px}
-[data-choice=velvet]:before{background:#f06585!important}
+[data-choice=velvet]:before{background:#e52323!important}
 .themes [aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:var(--panel)}
-html:not([data-theme=midnight]) .hero:after{background:linear-gradient(90deg,var(--panel) 28%,transparent 86%)}
 body #hs-root #hs-container{zoom:1.15}
 body #hs-root #hs-wrapper{max-width:100%}
 #hs-motd-text{overflow-wrap:anywhere}
@@ -108,7 +107,6 @@ body #hs-root #hs-wrapper{max-width:100%}
 .destination:hover,.work a:hover{border-color:var(--ink);transform:translateY(-3px);color:var(--ink)}
 @media(max-width:900px){.group1{grid-template-columns:repeat(2,1fr)}.work a{grid-column:span 3}}
 @media(max-width:800px){
-html:not([data-theme=midnight]) .hero:after{background:linear-gradient(transparent 70px,var(--panel) 224px)}
 .themes{margin:0 auto 15px;gap:4px}
 .themes button{padding:7px;font-size:12px}
 .themes button:before{display:none}
@@ -144,14 +142,14 @@ header{gap:7px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* Midnight and its velvet accent */
-[data-theme=velvet]{--panel:#190f12;--line:#502c32;--gold:#efc593}
-[data-theme=velvet] body{background:radial-gradient(ellipse at 50% 0,#2b1119,transparent 720px),#0c0909}
-[data-theme=velvet] .hero{border:4px double #86504d;border-radius:26px 10px}
-[data-theme=velvet] .hero:before{filter:sepia(.64) hue-rotate(320deg)}
-[data-theme=velvet] .hero small:after{content:'　❦';color:#dc7885}
-[data-theme=velvet] .primary{background:#792437;color:#ffeddb;border-color:#b66771}
-[data-theme=velvet] .primary:hover{background:#933047}
-[data-theme=velvet] .hero em{text-shadow:0 0 32px #bf254d78}
+[data-theme=velvet]{--scarlet:#e52323}
+[data-theme=velvet] nav [aria-current]{text-decoration:underline var(--scarlet) 2px;text-underline-offset:7px}
+[data-theme=velvet] .hero small:after{content:'　❦';color:var(--scarlet)}
+[data-theme=velvet] .hero{border-radius:26px 10px}
+[data-theme=velvet] .primary{box-shadow:inset 0 -3px #bb1414}
+[data-theme=velvet] #dks-shelf .dks-tab.active:after{background:var(--scarlet)}
+[data-theme=velvet] .onAir #ls-root .ls-strip{background:linear-gradient(105deg,#391010,var(--panel))}
+[data-theme=velvet] #ls-card.demo .demoStage{background:radial-gradient(ellipse at top,#291b13,transparent 75%),#130d0b}
 .primary,.outline,button,input,.switch,.switch a,#ls-root .ls-btn,#hs-root :is(#hs-status,#hs-activity){border-radius:8px}
 body #ls-root #ls-card :is(.ls-vtab,.ls-fs-btn,.ls-cta,.ls-theater-btn){border-radius:0;box-shadow:none}
 #ls-root #ls-card .ls-vtab.active{background:var(--panel);border-bottom:2px solid var(--gold)}
