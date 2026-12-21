@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#e4b885;--line:#352d26;--panel:#151311;--serif:'Cormorant Garamond',Georgia,serif}
 body{margin:0;background:#0b0a09;color:#f7ecdc;font:16px/1.6 'DM Sans Variable',sans-serif}
-header,main,footer{width:min(1160px,92%);margin:auto}
+header,main,footer{width:min(1392px,92%);margin:auto}
 header,footer,nav,.actions,.filters,.switch{display:flex;align-items:center;gap:26px}
 header,footer{justify-content:space-between;padding:22px 0}
 header{margin-bottom:22px}

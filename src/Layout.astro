@@ -19,8 +19,9 @@ const nav=[['Home',''],['About','about/'],['Links','links/'],['Projects','projec
 <body>
 <div id="backdrop" aria-hidden="true">
   <div id="scenery"></div>
+  <div class="scene-shade"></div>
   <div class="mist"></div>
-  <div id="air">{Array.from({length:84},(_,i)=><i style={'left:'+((i*37)%101)+'%;animation-delay:-'+(i*1.73)+'s;--speed:'+(0.8+i%8*.1)+';opacity:'+(0.15+i%6*.06)}></i>)}</div>
+  <div id="air">{Array.from({length:84},(_,i)=><i style={'left:'+((i*37)%101)+'%;animation-delay:-'+(i*1.73)+'s;--speed:'+(0.8+i%8*.1)+';--alpha:'+(0.15+i%6*.06)}></i>)}</div>
 </div>
 <header><a class="brand" href={base}><img src={base+'image02.png'} alt=""/>Dalek<span>.coffee</span></a>
 <nav>{nav.map(([label,path])=><a href={base+path} aria-current={Astro.url.pathname===base+path?'page':undefined}>{label}</a>)}</nav>

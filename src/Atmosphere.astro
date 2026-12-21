@@ -48,6 +48,7 @@ body{isolation:isolate}
 #backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;--horizon:#543728;--sky:#181513}
 #backdrop{background:radial-gradient(ellipse 115% 74% at 50% 88%,var(--horizon),transparent),linear-gradient(var(--sky),#100e0d)}
 #scenery{position:absolute;inset:0;overflow:hidden}
+#backdrop .scene-shade{position:absolute;inset:0;background:rgb(7 6 5 / 36%)}
 #scenery svg{mask-image:linear-gradient(to right,black 0%,black min(24%,28vh),transparent min(50%,43vh));overflow:visible;position:absolute;inset:0;width:100%;height:100%}
 #scenery svg:last-child{transform:scaleX(-1)}
 #backdrop{--sky:#151723;--horizon:#804333}
@@ -83,15 +84,19 @@ body{isolation:isolate}
 [data-effect=Storm] .mist{opacity:.65}
 @keyframes mist{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 [data-effect] #air{display:block;mask-image:linear-gradient(90deg,#000, #0002 24%,#0001 50%,#0002 76%,#000)}
+/* Precipitation sits above the scene shading, inside the negative-z backdrop. */
+:is([data-effect=Rain],[data-effect=Storm],[data-effect=Snow]) #air{z-index:2;mask-image:linear-gradient(90deg,#000,#000b 13%,#0004 33%,#0003 50%,#0004 67%,#000b 87%,#000)}
 :is([data-effect=Fog],[data-effect=Cloudy]) #air{display:none}
-#air i{position:absolute;width:5px;height:5px;background:#f5fbff;border-radius:50%;top:-30px;animation:drift calc(11s * var(--speed)) linear infinite}
-[data-effect=Rain] #air i,[data-effect=Storm] #air i{width:2px;height:31px;background:linear-gradient(transparent,#e1efff);animation-name:shower;animation-duration:calc(1.1s * var(--speed))}
+#air i{opacity:var(--alpha);position:absolute;width:5px;height:5px;background:#f5fbff;border-radius:50%;top:-30px;animation:drift calc(11s * var(--speed)) linear infinite}
+/* Allow for the sideways travel of each drop at the right edge. */
+:is([data-effect=Rain],[data-effect=Storm]) #air{right:-14vh}
+[data-effect=Rain] #air i,[data-effect=Storm] #air i{opacity:calc(var(--alpha) + .18);width:2.5px;height:40px;background:linear-gradient(transparent,#e1efff);animation-name:shower;animation-duration:calc(1.1s * var(--speed))}
 [data-effect=Storm] #air i{width:3px;height:54px;animation-duration:calc(.7s * var(--speed))}
 [data-effect=Spring] #air i,[data-effect=Autumn] #air i{background:#ffb8a9;width:10px;height:16px;border-radius:90% 0}
 [data-effect=Autumn] #air i{background:#df742c}
 [data-effect=Summer] #air i{background:#ffd882;box-shadow:0 0 10px 2px #ffc366;animation-direction:reverse;animation-duration:calc(22s * var(--speed))}
-[data-effect=Snow] #air i{width:8px;height:8px;box-shadow:0 0 5px #fff8}
-[data-effect=Snow] #air i:nth-child(3n){width:11px;height:11px}
+[data-effect=Snow] #air i{opacity:calc(var(--alpha) + .08);width:9px;height:9px;box-shadow:0 0 5px #fff8}
+[data-effect=Snow] #air i:nth-child(3n){width:12px;height:12px}
 @keyframes drift{50%{transform:translate(40px,54vh) rotate(190deg)}100%{transform:translate(-15px,calc(100vh + 50px)) rotate(360deg)}}
 @keyframes shower{from{transform:rotate(8deg)}to{transform:translate(-14vh,calc(100vh + 60px)) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){#air{display:none!important}.mist{animation:none!important}}
