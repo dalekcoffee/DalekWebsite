@@ -94,7 +94,7 @@ details[open] :is(.dks-row-title,.dks-row-artist){white-space:normal;overflow-wr
 .dks-prompt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,0.09);transition:opacity .28s ease;opacity:1}
 .dks-prompt span{font-size:13px;color:var(--muted);text-align:center;padding:0 12px}
 .dks-detail{display:none;overflow-wrap:anywhere;padding:13px 15px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);transition:opacity .28s ease;opacity:0;pointer-events:none}
-.dks-zone.live .dks-prompt{opacity:0}
+.dks-zone.live .dks-prompt{display:none}
 .dks-zone.live .dks-detail{display:block;opacity:1;pointer-events:auto}
 .dks-zone.live .dks-caret{display:block}
 .dks-zone .dks-caret{display:none}

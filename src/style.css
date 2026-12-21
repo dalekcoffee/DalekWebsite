@@ -46,7 +46,11 @@ body #hs-root #hs-wrapper{flex-direction:row;flex-wrap:wrap;justify-content:cent
 #hs-root :is(#hs-status,#hs-activity){background:transparent;box-shadow:none;border-width:1px;font-size:11px}
 body #ofs{--a:var(--gold);--b:var(--panel)}
 body #ofs #_c{border:1px solid var(--line);border-radius:16px}
-body #ofs #_c{height:820px}
+/* Let the shelf size the grid row, then fill it with the scrolling timeline. */
+@media(min-width:800.01px){
+ .feeds #ofs-root{height:0;min-height:100%}
+ body #ofs,body #ofs #_c{height:100%}
+}
 @media(max-width:800px){
 header{flex-wrap:wrap;gap:16px;margin-bottom:0}
 nav{order:3;width:100%;justify-content:space-between;gap:4px;font-size:13px}
@@ -74,8 +78,6 @@ body #hs-root #hs-wrapper{max-width:100%}
 #ls-root .ls-open .ls-strip:after{content:'Close player'}
 #ls-root :is(.ls-platforms,.ls-vtabs,.ls-chat-head,.ls-vtab,.ls-cta){background:var(--panel);font-family:inherit}
 #ls-root .ls-vtab.active{border-color:var(--gold);background:var(--line)}
-#ls-root .ls-btn{border-radius:24px;padding:10px 20px;background:var(--gold);color:#120e09}
-#ls-root .ls-btn:hover{background:white}
 .directory,.work{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}
 .group1,.group2{grid-template-columns:repeat(4,1fr)}
 .destination,.work a{display:flex;align-items:center;gap:18px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel);transition:transform .2s,border-color .2s}
@@ -121,14 +123,13 @@ header{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-.primary,.outline,button,input,#ls-root .ls-btn,#hs-root :is(#hs-status,#hs-activity){border-radius:8px}
+.primary,.outline,button,input,#hs-root :is(#hs-status,#hs-activity){border-radius:8px}
 body #ls-root #ls-card :is(.ls-vtab,.ls-fs-btn,.ls-cta,.ls-theater-btn){border-radius:0;box-shadow:none}
 #ls-root #ls-card .ls-vtab.active{background:var(--panel);border-bottom:2px solid var(--gold)}
 #ls-root #ls-card .ls-vtab.active .vt-name{color:var(--gold)}
 #ls-root #ls-card :is(.ls-banner,.ls-platforms,.ls-chat-head,.ls-vtabs){background:var(--panel);color:#e8d6c5;border-color:var(--line);font-family:inherit}
 #ls-root .ls-vtab .vt-tip{display:none}
 #ls-root #ls-card .ls-vtab{font-family:inherit;font-size:14px}
-#ls-root .ls-btns .ls-btn{padding:9px 18px}
 body #ofs ._bt{background:#160e0ddb;color:var(--gold);border:1px solid var(--line);border-radius:7px}
 body #ofs ._lb{color:var(--gold);border-color:var(--line)}
 body #ofs :is(._nx,._nn,._on),body #bl-root #bl-card{font-family:'DM Sans Variable',sans-serif}

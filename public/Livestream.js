@@ -153,9 +153,8 @@
       /* platforms */
       '.ls-platforms{padding:15px 20px;border-top:1px solid var(--bg2);background:var(--bg);display:flex;flex-direction:column;gap:10px}',
       '.ls-also{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#fff;font-weight:700}',
-      '.ls-btns{display:flex;gap:8px;flex-wrap:wrap}',
-      '.ls-btn{display:inline-flex;align-items:center;background:#fff;color:#000;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:8px 12px;opacity:.7;transition:background .2s,color .2s,box-shadow .2s}',
-      '.ls-btn:hover{opacity:1;background:var(--b-hover);color:var(--b-text);box-shadow:0 0 10px var(--b-hover)}',
+      '.ls-btns{display:flex;gap:6px;flex-wrap:wrap;letter-spacing:normal;text-transform:none}',
+
 
       '@keyframes ls-pulse-red{0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(255,51,51,.7)}70%{transform:scale(1);box-shadow:0 0 0 8px rgba(255,51,51,0)}100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(255,51,51,0)}}',
 
@@ -297,8 +296,10 @@
 
   /* ── PLATFORM BUTTONS ── */
   btnsEl.innerHTML = PLATFORMS.filter(function (p) { return p.enabled; }).map(function (p) {
-    return '<a class="ls-btn" href="' + p.url + '" target="_blank" rel="noopener noreferrer"' +
-           ' style="--b-hover:' + p.hover + ';--b-text:' + p.text + '">' + p.name + '</a>';
+    var id = 'ls-icon-' + p.name.toLowerCase();
+    var icon = document.getElementById(id) ? '<svg width="14" height="14" fill="currentColor" aria-hidden="true"><use href="#' + id + '"></use></svg>' : '';
+    return '<a class="ls-btn dks-btn" href="' + p.url + '" target="_blank" rel="noopener noreferrer"' +
+           ' style="--brand:' + p.hover + ';--ink:' + p.text + '">' + icon + p.name + '</a>';
   }).join('');
 
   /* ── ROTATING CTA (chat-header dead space) ──

@@ -7,6 +7,19 @@ for(const width of [1366,375]){
 const p=await browser.newPage({viewport:{width,height:900}})
 p.on('pageerror',err=>{throw err})
 await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+// Test poster links with sample data and real pointer hit testing.
+await p.goto(base+'?mock=1')
+for(const zone of ['watch','fav']){
+ const links=p.locator('#dks-'+zone+'-detail .dks-btn')
+ await links.first().waitFor({timeout:5000})
+ assert(await links.count()>=3)
+ for(const link of await links.all()){
+   assert.match(await link.getAttribute('href'),/^https:\/\//)
+   assert.equal(await link.getAttribute('target'),'_blank')
+   await link.click({trial:true,timeout:3000})
+ }
+}
+await p.evaluate(()=>sessionStorage.clear())
 for(const path of ['','?view=profile','stash/','about/','links/','projects/']){
 await p.goto(base+path)
 console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))

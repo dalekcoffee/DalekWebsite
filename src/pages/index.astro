@@ -1,4 +1,5 @@
 ---
+import {siTwitch,siTiktok} from 'simple-icons'
 import Layout from '../Layout.astro'
 import '../media-shelf.css'
 const base=import.meta.env.BASE_URL
@@ -20,6 +21,7 @@ document.documentElement.classList.toggle('profile',profile);
 <div class="actions"><a class="primary" href="https://discord.com/invite/h6JerzYnpY">Join Discord</a><a href={base+'about/'}>About me　→</a></div>
 </div></div>
 <div id="hs-root"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">{[siTwitch,siTiktok].map(icon=><symbol id={'ls-icon-'+icon.slug} viewBox="0 0 24 24"><path d={icon.path}/></symbol>)}</svg>
 <div id="ls-root" data-beam="off" data-platforms="Twitch,TikTok"></div>
 <div class="profileOnly"><h2>Explore my work</h2>
 <div class="grid">{[['Projects','Tools for virtual worlds','projects'],['Social links','Where to find me','links'],['Café Stash','Coffee, merch & gear','stash']].map(([n,d,p])=><a class="tile" href={base+p+'/'}><small>{d}</small><h3>{n}</h3></a>)}</div></div>
@@ -38,5 +40,5 @@ buttons.forEach((button,index)=>button.addEventListener('click',()=>{
 <section aria-label="Media shelf"><div id="dks-shelf"></div></section>
 <section aria-label="Fediverse"><div id="ofs-root"></div></section>
 </div>
-{['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'+(file==='media-shelf'?'?v=midnight-2':file==='Livestream'?'?v=2':'')}></script>)}
+{['HeaderStatus','Livestream','media-shelf','oshi-timeline'].map(file=><script is:inline defer src={base+file+'.js'+(file==='media-shelf'?'?v=midnight-2':file==='Livestream'?'?v=3':'')}></script>)}
 </Layout>
