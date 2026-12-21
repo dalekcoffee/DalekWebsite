@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
-const url='http://localhost:3000/DalekWebsite/trading/'
+const url=(process.env.TEST_BASE || 'http://localhost:3000/')+'trading/'
 const card=(code,count,rarity)=>({code,count,rarity,name:'Pal',market:120,set:'BP01'})
 try {
 for(const width of [1366,375]){

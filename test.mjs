@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME || '/usr/bin/chromium',args:['--no-sandbox']})
-const base='http://localhost:3000/DalekWebsite/'
+const base=process.env.TEST_BASE || 'http://localhost:3000/'
 try{
 for(const width of [1366,375]){
 const p=await browser.newPage({viewport:{width,height:900}})
@@ -47,7 +47,7 @@ assert.match(await spoiler.getAttribute('class'),/revealed/)
 await p.evaluate(()=>sessionStorage.clear())
 for(const path of ['','?view=profile','stash/','about/','links/','projects/','trading/']){
 await p.goto(base+path)
-assert.equal(await p.locator('nav a[href="/DalekWebsite/trading/"]').count(),1)
+assert.equal(await p.locator('nav a[href="/trading/"]').count(),1)
 assert.equal(await p.locator('#dc-trade').count(),path==='trading/'?1:0)
 assert.equal(await p.locator("header a[href*=twitch]").count(),0)
 assert(await p.locator(".atmosphere").isHidden())
@@ -118,7 +118,7 @@ if(!path){
  await p.locator("#ls-strip").press("Enter")
  assert.equal(await p.locator("#ls-strip").getAttribute("aria-expanded"),"false")
 }
-if(path==="about/")assert.equal(await p.locator(".facts > .primary").getAttribute("href"),"/DalekWebsite/stash/?category=Setup")
+if(path==="about/")assert.equal(await p.locator(".facts > .primary").getAttribute("href"),"/stash/?category=Setup")
 if(path==='links/'){
  const cards=await p.locator(".group1 a:first-child,.group2 a:first-child").evaluateAll(nodes=>nodes.map(node=>{const css=getComputedStyle(node);return [css.width,css.backgroundColor,css.border,css.borderRadius,css.padding]}))
  assert.equal(cards.length,2)
