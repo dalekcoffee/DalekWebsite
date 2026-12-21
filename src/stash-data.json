@@ -96,9 +96,7 @@
         "group": "VR - Wireless · Full Body",
         "icon": "🥽",
         "items": [
-          { "label": "HMD",          "name": "Meta Quest Pro",            "desc": "Standalone wireless headset.",                                        "url": "",                                                                    "img": "Images/Setup/Quest Pro.png", "discontinued": true },
-          { "label": "Headset",      "name": "Valve Index",               "desc": "Used as dongles for the controllers only.",                                             "url": "https://store.steampowered.com/app/1059530/Valve_Index_Headset/",     "img": "Images/Setup/ValveIndex.png" },
-          { "label": "Controllers",  "name": "Index Controllers",         "desc": "Precise finger-tracking SteamVR controllers.",                        "url": "https://store.steampowered.com/app/1059550/Valve_Index_Controllers/", "img": "Images/Setup/ValveIndexControllers.png" },
+          { "label": "Headset", "name": "Steam Frame", "desc": "Wireless VR headset and controllers from Valve.", "url": "https://store.steampowered.com/sale/steamframe", "img": "Images/Setup/SteamFrame.png" },
           { "label": "Trackers ×4",  "name": "Vive Tracker 3.0",          "desc": "Full-body tracking pucks.",                                            "url": "https://amzn.to/49QHqDF",                                            "img": "Images/Setup/ViveTracker.png" },
           { "label": "Base Sta. ×3", "name": "Index Base Station",        "desc": "Lighthouse tracking stations for SteamVR.",                           "url": "https://store.steampowered.com/app/1059570/Valve_Index_Base_Station/","img": "Images/Setup/Valve Index BaseStation.png" },
           { "label": "USB-C Cable",  "name": "CableCreation 3.3FT USB-C", "desc": "Has a power delivery display - great for monitoring charge while in VR.", "url": "https://amzn.to/483obGT",                                         "img": "Images/Setup/CableCreation 3.3FT USB C to USB C Cable.png" },

@@ -1,0 +1,42 @@
+---
+interface Props {id:string;label:string;text:string}
+const {id,label,text}=Astro.props
+---
+<span class="stash-note">
+  <button type="button" aria-describedby={id} aria-expanded="false">{label} <span aria-hidden="true">ⓘ</span></button>
+  <span role="tooltip" id={id} hidden>{text}</span>
+</span>
+<style>
+button{font-size:13px;font-weight:600;color:var(--gold);background:#2a2018;border:1px solid #765639;border-radius:6px;padding:6px 9px}
+button:hover,button[aria-expanded=true]{background:var(--gold);color:#21170d}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[role=tooltip]{position:absolute;inset:100% 0 auto;z-index:2;padding:14px;background:#241c16;border:1px solid #946b44;border-radius:9px;color:#faecdb;box-shadow:0 6px 16px #0008;font-size:14px;line-height:1.5}
+</style>
+<script>
+let active:HTMLElement|null=null
+function show(note:HTMLElement|null){
+ if(active===note)return
+ if(active){
+   active.querySelector('button')!.setAttribute('aria-expanded','false')
+   active.querySelector<HTMLElement>('[role=tooltip]')!.hidden=true
+ }
+ active=note
+ if(note){
+   note.querySelector('button')!.setAttribute('aria-expanded','true')
+   note.querySelector<HTMLElement>('[role=tooltip]')!.hidden=false
+ }
+}
+document.querySelectorAll<HTMLElement>('.stash-note').forEach(note=>{
+ const button=note.querySelector('button')!
+ note.onpointerenter=e=>{if(e.pointerType==='mouse')show(note)}
+ note.onpointerleave=e=>{if(e.pointerType==='mouse')show(null)}
+ button.onfocus=()=>{if(button.matches(':focus-visible'))show(note)}
+ button.onblur=()=>{if(active===note)show(null)}
+ button.onclick=e=>{
+   if(e.detail===0 || matchMedia('(hover: hover)').matches)show(note)
+   else show(active===note?null:note)
+ }
+})
+document.addEventListener('pointerdown',e=>{if(!active?.contains(e.target as Node))show(null)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')show(null)})
+</script>

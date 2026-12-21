@@ -1,5 +1,7 @@
 ---
 import Layout from '../Layout.astro'
+import StashNote from '../StashNote.astro'
+const altText="If my original pick is no longer available, this is what I’d buy next. I haven’t verified compatibility with the rest of the setup."
 import data from '../stash-data.json'
 const {coffee,setup,merch}=data
 const sections=[
@@ -26,11 +28,15 @@ const slug=(s:string)=>s.toLowerCase().replace(/\s+/g,'-')
  {section.groups.length>1 && <div class="jump">{section.groups.map(g=><a href={'#'+slug(g.title)}>{g.title}</a>)}</div>}
  {section.groups.map(g=><section class="shelf" id={slug(g.title)}>
    <h3>{g.title}{'detail' in g && g.detail && <span> {g.detail}</span>}</h3>
-   <div class="grid">{g.items.filter(x=>x.name).map(x=><article class="tile" data-star={'favorite' in x && x.favorite?'yes':'no'}>
-     <div class="meta"><small>{'label' in x?x.label:x.sub} {'alt' in x && x.alt?'· Alt pick':''}</small>
+   <div class="grid">{g.items.filter(x=>x.name).map((x,i)=><article class="tile" data-star={'favorite' in x && x.favorite?'yes':'no'}>
+     <div class="meta"><small>{'label' in x?x.label:x.sub}</small>
      {'favorite' in x && x.favorite && <strong><span aria-hidden="true">★</span> Favorite</strong>}</div>
+     {(('alt' in x && x.alt)||('note' in x && x.note)) && <div class="badges">
+       {'alt' in x && x.alt && <StashNote id={slug(g.title)+'-alt-'+i} label="Alt Pick" text={altText}/>}
+       {'note' in x && x.note && <StashNote id={slug(g.title)+'-note-'+i} label={x.noteLabel||'Note'} text={x.note}/>}
+     </div>}
      <img loading="lazy" src={import.meta.env.BASE_URL+x.img} alt=""/>
-     <h4>{x.name}</h4><p>{x.desc}</p>{'note' in x && x.note && <p>{x.noteLabel} {x.note}</p>}
+     <h4>{x.name}</h4><p>{x.desc}</p>
      {'discontinued' in x && x.discontinued?'Discontinued':x.url&&<a href={x.url} rel="sponsored">View product</a>}
    </article>)}</div>
  </section>)}
@@ -80,6 +86,7 @@ search.oninput=filter
 filter()
 </script>
 <style>
+.badges{position:relative;display:flex;gap:8px;flex-wrap:wrap;padding:6px 0}
 .intro{max-width:none}
 .intro span,#count{font-size:14px;color:#c0afa0}
 .collection{margin:32px 0 52px}
