@@ -75,7 +75,7 @@ footer{font-size:12px}
 #ls-root .ls-strip{padding:17px 22px;border:none;background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 9%,transparent),transparent)}
 #ls-root .ls-strip:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
 #ls-root .ls-status{color:#f7eadd;font:600 16px 'DM Sans Variable',sans-serif;text-transform:none;letter-spacing:0}
-#ls-root .ls-dot:not(.ls-live){background:var(--gold);box-shadow:0 0 14px var(--gold)}
+#ls-root .ls-dot:not(.ls-live){background:#695343;box-shadow:none}
 #ls-root .ls-toggle{color:var(--gold)}
 #ls-root .ls-strip:after{content:'Open player';margin-left:auto;order:1;font:500 14px 'DM Sans Variable',sans-serif;color:var(--gold)}
 #ls-root .ls-toggle{order:2;margin-left:12px}
