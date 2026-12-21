@@ -12,6 +12,7 @@ a:hover,nav [aria-current],em,small,i,.brand span,article a{color:var(--gold)}
 .brand img{width:45px;margin-right:9px}
 nav,.actions,.primary{font-size:14px;font-weight:600}
 nav{color:#c6bab0}
+@media(max-width:400px){header nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;row-gap:0}}
 .primary,button,input{display:inline-block;border:1px solid #514133;border-radius:32px;padding:10px 22px}
 .hero{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#19130f;display:flex;align-items:center;min-height:424px;margin-bottom:24px}
 .hero:before{content:'';position:absolute;inset:0 0 0 27%;background:url('/DalekWebsite/container04.jpg') center/cover;filter:sepia(.65);z-index:-2}

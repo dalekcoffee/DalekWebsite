@@ -24,8 +24,10 @@ for(const zone of ['watch','fav']){
  }
 }
 await p.evaluate(()=>sessionStorage.clear())
-for(const path of ['','?view=profile','stash/','about/','links/','projects/']){
+for(const path of ['','?view=profile','stash/','about/','links/','projects/','trading/']){
 await p.goto(base+path)
+assert.equal(await p.locator('nav a[href="/DalekWebsite/trading/"]').count(),1)
+assert.equal(await p.locator('#dc-trade').count(),path==='trading/'?1:0)
 assert.equal(await p.locator("header a[href*=twitch]").count(),0)
 assert(await p.locator(".atmosphere").isHidden())
 console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))
