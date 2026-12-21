@@ -13,7 +13,7 @@ a:hover,nav [aria-current],em,small,i,.brand span,article a{color:var(--gold)}
 nav,.actions,.primary{font-size:14px;font-weight:600}
 nav{color:#c6bab0}
 .primary,button,input{display:inline-block;border:1px solid #514133;border-radius:32px;padding:10px 22px}
-.hero{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#19130f;display:flex;align-items:center;min-height:390px}
+.hero{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#19130f;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;min-height:424px;margin-bottom:24px}
 .hero:before{content:'';position:absolute;inset:0 0 0 27%;background:url('/DalekWebsite/container04.jpg') center/cover;filter:sepia(.65);z-index:-2}
 .hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#18120e 28%,transparent 76%),linear-gradient(0deg,#100b08bb,transparent 55%);z-index:-1}
 .copy{padding:48px 5%;width:56%}
@@ -41,7 +41,9 @@ p{color:#cabfb4;max-width:52ch}
 button,input{background:var(--panel);color:inherit;font:inherit;font-size:14px;max-width:100%}
 button{cursor:pointer}
 body #hs-root #hs-wrapper{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px;font:600 12px 'DM Sans Variable',sans-serif;-webkit-text-stroke:0;letter-spacing:.07em;white-space:normal;color:#e8d4bd}
-#hs-root #hs-container{padding:20px 0}
+.hero #hs-root{background:linear-gradient(90deg,#100d0bf5,#100d0bc9);border-top:1px solid #e4b88530;padding:0 3%}
+#hs-root #hs-container{padding:12px 0}
+body .hero #hs-root #hs-wrapper{row-gap:8px}
 #hs-root :is(#hs-clock,.hs-row){width:auto;margin:0;flex-wrap:wrap}
 #hs-root :is(#hs-status,#hs-activity){background:transparent;box-shadow:none;border-width:1px;font-size:11px}
 #hs-status .hs-icon{color:inherit}

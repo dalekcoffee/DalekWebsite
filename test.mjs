@@ -27,6 +27,7 @@ assert(await p.locator(".atmosphere").isHidden())
 console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))
 assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
 if(!path){
+ assert.equal(await p.locator(".hero #hs-container").count(),1)
  assert.equal(await p.locator("h1:visible").innerText(),"Welcome to the Café")
  const accent=await p.locator(".primary").first().evaluate(el=>getComputedStyle(el).backgroundColor)
  const scenes=await p.locator('#scene option').evaluateAll(nodes=>nodes.map(n=>n.value))
