@@ -11,7 +11,7 @@
 
   /* Every domain the Twitch player/chat is embedded on must be listed as a parent.
      localhost is harmless in prod and lets the local preview load Twitch. */
-  var PARENTS = ['dalekcoffee.github.io', 'dalek.coffee', 'dalekcoffeesandbox.carrd.co', 'localhost'];
+  var PARENTS = [window.location.hostname, 'dalekcoffee.github.io', 'dalek.coffee', 'dalekcoffeesandbox.carrd.co', 'localhost'];
   function parentQS() {
     return PARENTS.map(function (p) { return 'parent=' + p; }).join('&');
   }

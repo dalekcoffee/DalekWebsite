@@ -1,0 +1,23 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.CHROME || '/usr/bin/chromium',args:['--no-sandbox']})
+const base='http://localhost:3000/DalekWebsite/'
+try{
+for(const width of [1366,375]){
+const p=await browser.newPage({viewport:{width,height:900}})
+p.on('pageerror',err=>console.log(err.message))
+await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+for(const path of ['','?view=profile','stash/','about/','links/','projects/']){
+await p.goto(base+path)
+console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluate(()=>document.body.scrollWidth))
+assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
+if(!path)await p.screenshot({path:'/tmp/home'+width+'.jpg'})
+if(path==='stash/'){
+await p.getByText('Merch',{exact:true}).first().click()
+assert.equal(await p.locator('article:visible').count(),1)
+await p.locator('input').fill('no matches')
+assert.equal(await p.locator('article:visible').count(),0)
+}
+}
+}
+}finally{await browser.close()}
