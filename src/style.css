@@ -44,6 +44,8 @@ body #hs-root #hs-wrapper{flex-direction:row;flex-wrap:wrap;justify-content:cent
 #hs-root #hs-container{padding:20px 0}
 #hs-root :is(#hs-clock,.hs-row){width:auto;margin:0;flex-wrap:wrap}
 #hs-root :is(#hs-status,#hs-activity){background:transparent;box-shadow:none;border-width:1px;font-size:11px}
+#hs-status .hs-icon{color:inherit}
+#hs-status[data-status=offline] .hs-icon{color:#ff5858}
 body #ofs{--a:var(--gold);--b:var(--panel)}
 body #ofs #_c{border:1px solid var(--line);border-radius:16px}
 /* Let the shelf size the grid row, then fill it with the scrolling timeline. */

@@ -58,7 +58,7 @@
       '<div id="hs-clock">MY TIME: --<span class="hs-blink">:</span>-- --- ---</div>' +
       '<div class="hs-row">' +
         '<span id="hs-status" data-status="offline">' +
-          '<i class="hs-icon" data-role="status-icon">○</i>' +
+          '<i class="hs-icon" data-role="status-icon">●</i>' +
           '<span data-role="status-text">···</span>' +
         '</span>' +
         '<span id="hs-activity" class="hs-hidden">' +
@@ -87,7 +87,7 @@
     online:  { icon: '●',  label: 'ONLINE' },
     idle:    { icon: '🌙', label: 'IDLE' },
     dnd:     { icon: '⛔', label: 'BUSY' },
-    offline: { icon: '○',  label: 'OFFLINE' }
+    offline: { icon: '●',  label: 'OFFLINE' }
   };
 
   var chicagoFormatter = new Intl.DateTimeFormat('en-US', {
