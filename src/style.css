@@ -17,6 +17,9 @@ nav{color:#c6bab0}
 .hero:before{content:'';position:absolute;inset:0 0 0 27%;background:url('/DalekWebsite/container04.jpg') center/cover;filter:sepia(.65);z-index:-2}
 .hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#18120e 28%,transparent 76%),linear-gradient(0deg,#100b08bb,transparent 55%);z-index:-1}
 .copy{padding:36px 5%;width:56%;min-width:0}
+.hero .copy{--intro-size:16.28px;--status-zoom:1.38}
+.hero .copy p{font-size:var(--intro-size);font-weight:500;color:#e8d4bd}
+#hs-root #hs-clock{font-size:calc(var(--intro-size) / var(--status-zoom));font-weight:500;letter-spacing:.025em}
 small{font:600 11px 'DM Sans Variable',sans-serif;text-transform:uppercase;letter-spacing:.19em}
 h1,h2,h3{font:600 clamp(54px,6.6vw,90px)/1 var(--serif);letter-spacing:-.045em;margin:10px 0 22px}
 .cafeOnly h1{font-size:clamp(40px,5vw,76px);text-wrap:balance}
@@ -41,7 +44,7 @@ p{color:#cabfb4;max-width:52ch}
 button,input{background:var(--panel);color:inherit;font:inherit;font-size:14px;max-width:100%}
 button{cursor:pointer}
 body #hs-root #hs-wrapper{align-items:flex-start;gap:8px;font:600 12px 'DM Sans Variable',sans-serif;-webkit-text-stroke:0;letter-spacing:.07em;white-space:normal;color:#e8d4bd;max-width:100%}
-#hs-root #hs-container{justify-content:flex-start;padding:0;zoom:1.38}
+#hs-root #hs-container{justify-content:flex-start;padding:0;zoom:var(--status-zoom)}
 #hs-root :is(#hs-clock,.hs-row){width:auto;margin:0;flex-wrap:wrap;justify-content:flex-start}
 #hs-root :is(#hs-status,#hs-activity){background:transparent;box-shadow:none;border-width:1px;font-size:11px}
 #hs-status .hs-icon{color:inherit}
