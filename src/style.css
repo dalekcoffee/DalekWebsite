@@ -168,9 +168,8 @@ body #bl-root #bl-card{--blog:var(--gold);--bg:var(--panel);--bg2:#201917;--b2:v
 .steam:before,.steam:after{content:'';position:absolute;width:6px;height:12px;border-left:1px solid var(--gold);border-radius:50%;animation:wisp 3s ease-out infinite}
 .steam:after{left:5px;animation-delay:-1.5s}
 @keyframes wisp{0%{opacity:0;transform:translateY(8px)}35%{opacity:.85}100%{opacity:0;transform:translate(4px,-10px) rotate(28deg)}}
-.counter{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.counter{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
 .counter button{padding:8px 13px;font-size:13px}
-#greeting{margin-right:auto;color:#d3bca6;font:italic 600 21px var(--serif)}
 #simulate{border-color:#a55247;color:#ffb6a8}
 #simulate[aria-pressed=true]{color:white;background:#922e38}
 #simulate:disabled{display:none}
@@ -195,12 +194,10 @@ body #bl-root #bl-card{--blog:var(--gold);--bg:var(--panel);--bg2:#201917;--b2:v
 }
 @media(max-width:800px){
  .counter{justify-content:center;gap:6px}
- #greeting{order:-1;text-align:center;width:100%}
  .counter button{font-size:12px;padding:9px}
 }
 @media(max-width:440px){
  .counter button{flex:1;padding:8px 4px}
- #simulate{flex-basis:100%}
 }
 body:has(#ls-card.demo) #hs-root #hs-status{display:none}
 body:has(#ls-card.demo) #hs-clock:after{content:'　● LIVE PREVIEW';color:#ff9386}
