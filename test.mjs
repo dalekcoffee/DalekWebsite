@@ -67,13 +67,12 @@ if(!path){
  await p.route("**/MOTD.txt",r=>r.fulfill({body:"I'm plotting things" }))
  await p.goto(base+"?debug=1")
  await p.locator(".copy #hs-motd-text").filter({hasText:"Hi! I'm Dalek, I'm plotting things"}).waitFor({timeout:5000})
- const clock=await p.locator("#hs-clock").boundingBox()
- const badge=await p.locator("#hs-status").boundingBox()
- assert(badge.y>=clock.y+clock.height)
+ assert(await p.evaluate(()=>document.querySelector("#hs-status").getBoundingClientRect().top>=document.querySelector("#hs-clock").getBoundingClientRect().bottom))
  assert(await p.locator(".atmosphere").isVisible())
  for(const scene of scenes){
    if(scene==='roast'){
      await p.locator('#scenery').evaluate(async el=>{
+       if(getComputedStyle(el).filter!=="none")throw Error("Background is blurred twice")
        const img=new Image()
        img.src=getComputedStyle(el).backgroundImage.split('"')[1]
        await img.decode()
@@ -119,7 +118,7 @@ if(!path){
  await p.locator("#ls-strip").press("Enter")
  assert.equal(await p.locator("#ls-strip").getAttribute("aria-expanded"),"false")
 }
-if(path==="about/")assert.equal(await p.locator(".bio .primary").getAttribute("href"),"/DalekWebsite/stash/?category=Setup")
+if(path==="about/")assert.equal(await p.locator(".facts > .primary").getAttribute("href"),"/DalekWebsite/stash/?category=Setup")
 if(path==='links/'){
  const cards=await p.locator(".group1 a:first-child,.group2 a:first-child").evaluateAll(nodes=>nodes.map(node=>{const css=getComputedStyle(node);return [css.width,css.backgroundColor,css.border,css.borderRadius,css.padding]}))
  assert.equal(cards.length,2)
