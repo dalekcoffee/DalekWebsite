@@ -15,6 +15,11 @@ if(!path){
  const accent=await p.locator(".primary").first().evaluate(el=>getComputedStyle(el).backgroundColor)
  const scenes=await p.locator('#scene option').evaluateAll(nodes=>nodes.map(n=>n.value))
  assert.equal(await p.inputValue('#scene'),'roast')
+ assert.equal(await p.inputValue("#mode"),"season")
+ assert.equal(await p.inputValue("#season"),"auto")
+ const month=Number(new Date().toLocaleString("en-US",{timeZone:"America/Chicago",month:"numeric"}))
+ assert.equal(await p.locator("html").getAttribute("data-effect"),["Snow","Spring","Summer","Autumn"][Math.floor(month%12/3)])
+ assert.equal(await p.locator("#air").evaluate(el=>getComputedStyle(el).zIndex),"2")
  for(const scene of scenes){
    if(scene==='roast'){
      await p.locator('#scenery').evaluate(async el=>{
