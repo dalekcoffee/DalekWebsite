@@ -1,3 +1,4 @@
+import {drawScene} from './scenery'
 const root=document.documentElement
 const fields=Array.from(document.querySelectorAll<HTMLSelectElement>('.atmosphere select'))
 const [mode,period,weather,season,scene]=fields
@@ -42,8 +43,7 @@ function render(){
   const month=Number(now.toLocaleString('en-US',{timeZone:zone,month:'numeric'}))
   if(root.dataset.scene!==scene.value){
     root.dataset.scene=scene.value
-    const photo=document.getElementById('scene-photo')!
-    photo.style.backgroundImage=scene.value==='glow'?'none':'url("'+import.meta.env.BASE_URL+'scenes/'+scene.value+'.jpg")'
+    drawScene(scene.value)
   }
   let sky='',effect='',text=''
   if(mode.value==='weather'){

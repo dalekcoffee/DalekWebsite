@@ -13,6 +13,13 @@ console.log(width,path,await p.locator('h1:visible').innerText(),await p.evaluat
 assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
 if(!path){
  const accent=await p.locator(".primary").first().evaluate(el=>getComputedStyle(el).backgroundColor)
+ const scenes=await p.locator('#scene option').evaluateAll(nodes=>nodes.map(n=>n.value))
+ for(const scene of scenes){
+   await p.selectOption('#scene',scene)
+   assert.equal(await p.locator('#scenery svg').count(),2)
+   if(scene!=='glow')assert(await p.locator('#scenery svg path,#scenery svg rect').count()>0)
+   assert.equal(await p.locator('#backdrop img,#backdrop image').count(),0)
+ }
  await p.selectOption("#scene","city")
  await p.selectOption("#mode","weather")
  await p.selectOption("#period","Night")
