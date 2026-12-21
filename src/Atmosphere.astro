@@ -1,0 +1,52 @@
+<div class="atmosphere">
+ <label>Atmosphere
+  <select id="mode"><option value="off">Classic</option><option value="weather">Time & weather</option><option value="season">Seasons</option></select>
+ </label>
+ <label data-mode="weather" hidden>Time
+  <select id="period"><option value="auto">Automatic</option><option>Morning</option><option>Day</option><option>Sunset</option><option>Night</option></select>
+ </label>
+ <label data-mode="weather" hidden>Weather
+  <select id="weather"><option value="auto">Automatic</option><option>Clear</option><option>Cloudy</option><option>Rain</option><option>Snow</option><option>Fog</option><option>Storm</option></select>
+ </label>
+ <label data-mode="season" hidden>Season
+  <select id="season"><option value="auto">Automatic</option><option>Spring</option><option>Summer</option><option>Autumn</option><option>Winter</option></select>
+ </label>
+ <span id="conditions" role="status"></span>
+ <a href="https://open-meteo.com/" data-mode="weather" hidden>Open-Meteo</a>
+</div>
+<div id="air" aria-hidden="true">{Array.from({length:60},(_,i)=><i style={'left:'+((i*37)%101)+'%;animation-delay:-'+(i*1.73)+'s;--speed:'+(0.8+i%8*.1)+';opacity:'+(0.18+i%6*.09)}></i>)}</div>
+<script src="./atmosphere.ts"></script>
+<style is:global>
+.atmosphere{display:flex;align-items:center;justify-content:center;gap:12px 18px;flex-wrap:wrap;margin:-8px auto 22px;color:#c8bcad;font-size:13px}
+.atmosphere select{margin-left:6px;background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--gold);padding:7px;font:inherit}
+.atmosphere a{text-decoration:underline}
+#conditions:empty{display:none}
+html[data-sky] body{background:radial-gradient(ellipse at 75% 0,var(--sky),transparent 740px),#0b0a09}
+html[data-sky] .hero{box-shadow:0 0 36px color-mix(in srgb,var(--sky) 55%,transparent)}
+html[data-sky] .hero:before{background-color:var(--sun);background-blend-mode:multiply;filter:none}
+html[data-sky] .hero:after{background:linear-gradient(90deg,#18120e 23%,transparent 85%),linear-gradient(0deg,var(--sky),transparent 58%)}
+[data-sky=Morning]{--sky:#573726;--sun:#ffdec0;--gold:#ffcb96}
+[data-sky=Day]{--sky:#27444c;--sun:#e6f7ff;--gold:#f3d9a6}
+[data-sky=Sunset]{--sky:#672b15;--sun:#ff995c;--gold:#ffac76}
+[data-sky=Night]{--sky:#142537;--sun:#a6bad5;--gold:#ebc595}
+[data-sky=Spring]{--sky:#4c2824;--sun:#ffd2c1;--gold:#ffb6a2}
+[data-sky=Summer]{--sky:#274124;--sun:#ffefa8;--gold:#f2d579}
+[data-sky=Autumn]{--sky:#562712;--sun:#ffae6b;--gold:#efa462}
+[data-sky=Winter]{--sky:#223846;--sun:#c0def2;--gold:#c8e5ed}
+#air{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4;mask-image:linear-gradient(90deg,black,transparent 25%,transparent 75%,black)}
+[data-effect] #air{display:block}
+#air i{position:absolute;width:5px;height:5px;background:#f5fbff;border-radius:50%;top:-30px;animation:drift calc(11s * var(--speed)) linear infinite}
+[data-effect=Rain] #air i,[data-effect=Storm] #air i{width:1px;height:24px;background:#bad8ef;animation-name:shower;animation-duration:calc(1.1s * var(--speed))}
+[data-effect=Storm] #air i{height:45px;animation-duration:calc(.7s * var(--speed))}
+[data-effect=Spring] #air i,[data-effect=Autumn] #air i{background:#ffb8a9;width:10px;height:16px;border-radius:90% 0}
+[data-effect=Autumn] #air i{background:#df742c}
+[data-effect=Summer] #air i,[data-effect=Night] #air i{background:#ffd882;box-shadow:0 0 10px 2px #ffc366;animation-direction:reverse;animation-duration:calc(22s * var(--speed))}
+:is([data-effect=Cloudy],[data-effect=Fog]) #air i{display:none}
+:is([data-effect=Cloudy],[data-effect=Fog]) #air{background:linear-gradient(#dae6f522,transparent,#d5d9e71c)}
+html:is([data-effect=Cloudy],[data-effect=Storm]) .hero:before{filter:grayscale(.65) brightness(.72)}
+html[data-effect=Fog] .hero:before{filter:contrast(.52)}
+@keyframes drift{50%{transform:translate(40px,54vh) rotate(190deg)}100%{transform:translate(-15px,calc(100vh + 50px)) rotate(360deg)}}
+@keyframes shower{from{transform:rotate(8deg)}to{transform:translate(-14vh,calc(100vh + 60px)) rotate(8deg)}}
+@media(max-width:800px){html[data-sky] .hero:after{background:linear-gradient(transparent 70px,#18120e 224px)}#air{mask-image:linear-gradient(90deg,black,transparent 15%,transparent 85%,black)}.atmosphere{margin-top:0}}
+@media(prefers-reduced-motion:reduce){#air{display:none!important}}
+</style>
