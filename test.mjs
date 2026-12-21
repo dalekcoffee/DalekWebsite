@@ -130,6 +130,14 @@ if(path==='links/'){
  assert(await p.locator('.siteIcon').evaluateAll(icons=>icons.length===2&&icons.every(el=>el.naturalWidth>0)))
 }
 if(path==='stash/'){
+ assert.equal(await p.locator('.shelf:visible').count(),9)
+ await p.getByRole('button',{name:'Favorites'}).click()
+ assert.equal(await p.locator('article:visible strong').count(),3)
+ await p.getByRole('button',{name:'Setup'}).click()
+ assert.equal(await p.locator('.shelf:visible').count(),5)
+ await p.locator('.filters input').fill('Stream PC')
+ assert.equal(await p.locator('article:visible').count(),6)
+ await p.locator('.filters input').clear()
 await p.getByText('Merch',{exact:true}).first().click()
 assert.equal(await p.locator('article:visible').count(),1)
 await p.locator('input').fill('no matches')
