@@ -128,32 +128,32 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
   let wantedDeck = null
   input.oninput = mode.onchange = read
   function family(code) {
-    const m = /^((?:BP|TD|SS)\d+-\d+)([A-Z]+)$/.exec(code)
+    const m = /^([A-Z][A-Z0-9]*-\d+)([A-Z]+)$/.exec(code)
     return m && RARITIES.includes(m[2]) ? m[1] : code
   }
   const familyKey = exact => exact ? code=>code : family
+  const normalise = code => code.toUpperCase().replace(/^E(?=(?:BP|TD|SS|SOUL)\d*-)/,'')
   function parseLine(line) {
-    const listed = /^(.*)\[\s*([A-Z]{1,6}\d*-\d+[A-Z]*)\s*\]\s*$/i.exec(line)
+    const listed = /^(.*)\[\s*([A-Z][A-Z0-9]*-\d+[A-Z]*)\s*\]\s*$/i.exec(line)
     if(listed) {
       const quantity = /^\s*(\d+)(?:\s*[x×]|\s)/i.exec(listed[1])
       const qty = quantity ? +quantity[1] : 1
-      const code = listed[2].toUpperCase().replace(/^E(?=BP|TD|SS|SOUL)/,'')
-      return qty>0 && qty<1000 ? {code,qty} : null
+      return qty>0 && qty<1000 ? {code:normalise(listed[2]),qty} : null
     }
-    const match = /^\s*(?:(\d{1,3})\s*[x×]?\s+)?E?((?:BP|TD|SS)\d+-\d+[A-Z]*)(?:\s+[x×]?(\d{1,3}))?\s*$/i.exec(line)
+    const match = /^\s*(?:(\d{1,3})\s*[x×]?\s+)?([A-Z][A-Z0-9]*-\d+[A-Z]*)(?:\s+[x×]?(\d{1,3}))?\s*$/i.exec(line)
     if(!match || (match[1] && match[3]) || +(match[1]||match[3]||1)<1) return null
-    return {code:match[2].toUpperCase(),qty:Number(match[1]||match[3]||1)}
+    return {code:normalise(match[2]),qty:Number(match[1]||match[3]||1)}
   }
   function read() {
     const exact = mode.value==='exact'
     const key = familyKey(exact)
     const wanted = new Map(), skipped = []
     let name = ''
-    input.value.split(/\r?\n/).filter(line=>line.trim()).forEach((line,i) => {
+    input.value.split(/\r?\n/).map(line=>line.trim().replace(/\\$/,'').replace(/^\\(?=#)/,'').trim()).filter(line=>line).forEach((line,i) => {
       const card = parseLine(line)
-      const heading = line.trim().startsWith('#')
+      const heading = line.startsWith('#')
       if(i===0 && (heading || (!card && !/^\s*\d+\s*(?:[x×]|\s|$)/i.test(line)))) {
-        name = line.trim().replace(/^#+/,'').replace(/\(\s*\d+\s*cards?\s*\)\s*$/i,'').trim()
+        name = line.replace(/^#+/,'').replace(/\(\s*\d+\s*cards?\s*\)\s*$/i,'').trim()
         return
       }
       if(heading) return

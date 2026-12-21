@@ -80,7 +80,25 @@ for(const width of [1366,375]){
  assert.deepEqual(await tiles(),all)
  assert.equal(await p.inputValue('.pick-deck textarea'),'')
  assert.equal(await p.innerText('.pick-results'),'')
- assert.doesNotMatch(await p.innerText('#dct-p-take [data-code="BP01-030"]'),/Deck needs/)
+ assert.doesNotMatch(await p.innerText('#dct-p-take [data-code="BP01-030"]'),/Deck:/)
+
+ // a filter typed before pasting does not hide deck cards; escaped Palify lines are read
+ await p.fill('#dct-p-take .dct-q','zzz')
+ assert.deepEqual(await tiles(),[])
+ await p.fill('.pick-deck textarea','\\# My deck\\\n4x Pal [BP01-030]\\')
+ assert.deepEqual(await tiles(),['BP01-030','BP01-030SR'])
+ assert.equal(await p.inputValue('#dct-p-take .dct-q'),'')
+ assert.doesNotMatch(await p.innerText('.pick-results'),/Couldn’t read/)
+ await p.click('#dct-p-take .dct-clr')
+ assert.deepEqual(await tiles(),all)
+ assert.equal(await p.inputValue('.pick-deck textarea'),'')
+
+ // a deck with no available cards says so
+ await p.fill('.pick-deck textarea','1x Gone [PR-001]')
+ assert.deepEqual(await tiles(),[])
+ assert.equal(await p.innerText('#dct-p-take .dct-msg:not(.dct-hide)'),'None of the cards in this deck are available right now.')
+ await p.click('#dct-p-take .dct-clr')
+ assert.deepEqual(await tiles(),all)
 
  // plain format still works, and bad quantities are reported
  await p.fill('.pick-deck textarea','BP01-070 x2\n0x Nothing [BP01-030]')

@@ -1110,6 +1110,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           current = list; shown = 0; box.scrollTop = 0;
           fill();
           box.className = 'dct-sc' + (list.length ? '' : ' dct-hide');
+          empty.textContent = deck && !text && !se && !ra && !co ? 'None of the cards in this deck are available right now.' : 'No card matches. Clear the filters to see everything.';
           empty.className = 'dct-msg' + (list.length ? ' dct-hide' : '');
           refreshBar();
         }
@@ -1122,6 +1123,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         });
         function setDeck(map) {
           if (!map && !deck) return;
+          if (map && !deck) { q.value = ''; setSel.value = ''; raritySel.value = ''; colourSel.value = ''; }
           deck = map;
           render();
         }
