@@ -72,7 +72,7 @@ if(!path){
  for(const scene of scenes){
    if(scene==='roast'){
      await p.locator('#scenery').evaluate(async el=>{
-       if(getComputedStyle(el).filter!=="none")throw Error("Background is blurred twice")
+       if(getComputedStyle(el).filter!=="blur(4px)")throw Error("Expected original café blur")
        const img=new Image()
        img.src=getComputedStyle(el).backgroundImage.split('"')[1]
        await img.decode()

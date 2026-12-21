@@ -47,8 +47,7 @@
 body{isolation:isolate}
 #backdrop{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;--horizon:#543728;--sky:#181513}
 #backdrop{background:radial-gradient(ellipse 115% 74% at 50% 88%,var(--horizon),transparent),linear-gradient(var(--sky),#100e0d)}
-#scenery{position:absolute;inset:-12px;overflow:hidden}
-html:not([data-scene=roast]) #scenery{filter:blur(4px)}
+#scenery{position:absolute;inset:-12px;overflow:hidden;filter:blur(4px)}
 #backdrop .scene-shade{position:absolute;inset:0;background:rgb(7 6 5 / 82%)}
 #scenery svg{mask-image:linear-gradient(to right,black 0%,black min(24%,28vh),transparent min(50%,43vh));overflow:visible;position:absolute;inset:0;width:100%;height:100%}
 #scenery svg:last-child{transform:scaleX(-1)}
@@ -101,7 +100,7 @@ html:not([data-scene=roast]) #scenery{filter:blur(4px)}
 @keyframes shower{from{transform:rotate(8deg)}to{transform:translate(-14vh,calc(100vh + 60px)) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){#air{display:none!important}.mist{animation:none!important}}
 /* Keep both shelves in frame on desktop. On portrait screens, frame the right shelf. */
-[data-scene=roast] #scenery{background:#0d0c0b url('/DalekWebsite/coffee-shelves-soft.webp') center / 100% 100% no-repeat}
+[data-scene=roast] #scenery{background:#0d0c0b url('/DalekWebsite/coffee-shelves-jars.png?v=3') center / 100% 100% no-repeat}
 [data-scene=roast] #backdrop:before{content:none}
 [data-scene=roast] #backdrop:after{background:linear-gradient(90deg,#09080729,#09080799 18%,#090807ab 82%,#09080729)}
 [data-scene=roast][data-sky] #scenery{opacity:.91}
