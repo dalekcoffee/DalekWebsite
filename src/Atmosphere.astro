@@ -15,12 +15,12 @@
   <label for="scene">Background</label>
   <button type="button" data-step="-1" aria-label="Previous background">‹</button>
   <select id="scene">
+    <option value="roast">Coffee shelves</option>
     <option value="dalek">The cat café</option>
     <option value="terrace">Lantern terrace</option>
     <option value="window">Moonlit window</option>
     <option value="sign">Café awning</option>
     <option value="pour">Pour-over bar</option>
-    <option value="roast">Coffee shelves</option>
     <option value="beans">Bean pattern</option>
     <option value="jazz">Vinyl lounge</option>
     <option value="city">Midnight skyline</option>
@@ -95,4 +95,14 @@ body{isolation:isolate}
 @keyframes drift{50%{transform:translate(40px,54vh) rotate(190deg)}100%{transform:translate(-15px,calc(100vh + 50px)) rotate(360deg)}}
 @keyframes shower{from{transform:rotate(8deg)}to{transform:translate(-14vh,calc(100vh + 60px)) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){#air{display:none!important}.mist{animation:none!important}}
+/* Keep both shelves in frame on desktop. On portrait screens, frame the right shelf. */
+[data-scene=roast] #scenery{background:#0e0d0d url('/DalekWebsite/coffee-shelves.png') center / 100% 100% no-repeat}
+[data-scene=roast][data-sky] #scenery{opacity:.82}
+[data-scene=roast] #backdrop:before{background:linear-gradient(90deg,transparent,#09080788 18%,#09080788 82%,transparent)}
+[data-scene=roast] #backdrop:after{background:linear-gradient(90deg,#09070530,#0907056b 11%,#090705c4 22%,#090705c4 78%,#0907056b 89%,#09070530)}
+@media(min-aspect-ratio:2/1){[data-scene=roast] #scenery{background-size:cover}}
+@media(max-aspect-ratio:5/4){
+ [data-scene=roast] #scenery{background-size:cover;background-position:96% center}
+ [data-scene=roast] #backdrop:after{background:linear-gradient(90deg,#090705a6,#090705bc 75%,#09070585)}
+}
 </style>

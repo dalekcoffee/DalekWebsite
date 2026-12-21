@@ -5,7 +5,7 @@ const base='http://localhost:3000/DalekWebsite/'
 try{
 for(const width of [1366,375]){
 const p=await browser.newPage({viewport:{width,height:900}})
-p.on('pageerror',err=>console.log(err.message))
+p.on('pageerror',err=>{throw err})
 await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
 for(const path of ['','?view=profile','stash/','about/','links/','projects/']){
 await p.goto(base+path)
@@ -14,7 +14,16 @@ assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
 if(!path){
  const accent=await p.locator(".primary").first().evaluate(el=>getComputedStyle(el).backgroundColor)
  const scenes=await p.locator('#scene option').evaluateAll(nodes=>nodes.map(n=>n.value))
+ assert.equal(await p.inputValue('#scene'),'roast')
  for(const scene of scenes){
+   if(scene==='roast'){
+     await p.locator('#scenery').evaluate(async el=>{
+       const img=new Image()
+       img.src=getComputedStyle(el).backgroundImage.split('"')[1]
+       await img.decode()
+     })
+     continue
+   }
    await p.selectOption('#scene',scene)
    assert.equal(await p.locator('#scenery svg').count(),2)
    if(scene!=='glow')assert(await p.locator('#scenery svg path,#scenery svg rect').count()>0)

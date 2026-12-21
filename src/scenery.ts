@@ -51,7 +51,6 @@ function edge(scene:string,right:boolean){
  case 'window':return view+hills(seed)+pines(seed)+windowFrame+bar
  case 'sign':return town+box(0,0,22,900)+repeat(13,i=>box(i*35,-15,36,145,i%2?red:'#e7b985',17))+box(0,213,126,7)+box(51,213,3,56)+box(92,213,3,56)+box(19,264,108,96,ink,12)+box(24,269,98,86,wood,10)+at(70,337,cup,1.23)+at(60,900,pot,3)
  case 'pour':return view+windowFrame+at(89,right?162:230,lamp)+counter+at(70,784,right?kettle:cup,1.5)+at(180,784,right?cup:kettle)
- case 'roast':return box(0,0,380,900,'#23191d')+repeat(5,j=>at(0,128+j*176,box(0,0,385,11,copper)+box(0,11,385,12)+repeat(5,i=>at(44+i*76,0,(i+j+seed)%4===0?pot:(i+j)%3===0?cup:box(-26,-78,52,78,wood,8)+box(-28,-82,56,11,copper,3)+box(-26,-60,52,43,'#d9a96b')+at(0,-39,bean,.79,26)))))
  case 'beans':return repeat(36,i=>at(36+i%4*89,54+Math.floor(i/4)*104+(i%2)*23,i%5===0?cup:bean,.76+(i%4)*.1,i%5===0?0:(i*57)%180))
  case 'jazz':return box(0,0,390,900,'#321d23')+repeat(4,i=>at(73+(i%2)*29,119+i*188,record,i%2?1.25:.92))+counter+at(64,784,right?cup:cat)
  case 'city':return view+town+rail
@@ -66,6 +65,10 @@ function edge(scene:string,right:boolean){
 }
 export function drawScene(scene:string){
  const target=document.getElementById('scenery')!
+ if(scene==='roast'){
+   target.replaceChildren()
+   return
+ }
  // Only predefined vector primitives are inserted here. Scene names never enter markup.
  target.innerHTML=[false,true].map(right=>`<svg viewBox="0 0 240 900" preserveAspectRatio="xMinYMid meet">${edge(scene,right)}</svg>`).join('')
 }
