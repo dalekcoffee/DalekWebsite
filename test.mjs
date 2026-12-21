@@ -9,6 +9,10 @@ p.on('pageerror',err=>{throw err})
 await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
 // Test poster links with sample data and real pointer hit testing.
 await p.goto(base+'?mock=1')
+await p.getByText("Recently watched",{exact:true}).waitFor({timeout:5000})
+assert.equal(await p.locator("#dks-watch-tabs").count(),0)
+await p.locator("#dks-watch-strip .dks-seemore-box").waitFor({timeout:5000})
+assert(await p.locator("#dks-watch-strip .dks-poster-title").filter({hasText:"Blade Runner 2049"}).count())
 for(const zone of ['watch','fav']){
  const links=p.locator('#dks-'+zone+'-detail .dks-btn')
  await links.first().waitFor({timeout:5000})

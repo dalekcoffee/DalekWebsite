@@ -377,11 +377,7 @@
   var VIDEO_SECTIONS_HTML =
       '<div class="dks-section">' +
         '<div class="dks-sec-head">' +
-          '<span class="dks-sec-label">On screen</span>' +
-          '<div class="dks-tabs" id="dks-watch-tabs">' +
-            '<button class="dks-tab active" data-r="watching">Watching</button>' +
-            '<button class="dks-tab" data-r="recent">Recent</button>' +
-          '</div>' +
+          '<span class="dks-sec-label">Recently watched</span>' +
         '</div>' +
         '<div class="dks-strip" id="dks-watch-strip"></div>' +
         '<div class="dks-zone" id="dks-watch-zone">' +
@@ -761,11 +757,11 @@
       .catch(function () {});
   }
 
-  /* ═══ POSTER STRIPS (Currently Watching / Favorites) ══════════════════════ */
+  /* ═══ POSTER STRIPS (Recently watched / Favorites) ══════════════════════ */
   var POSTER_PITCH = 118; /* 104 poster + 14 gap */
   var RECENT_LIMIT = 10;  /* Recent shows the 10 most recent; the 11th tile links to Simkl */
   var SIMKL_HISTORY_URL = SIMKL_PROFILE_URL;
-  var stripState = { watch: { idx: 0, entries: [], mode: 'watching' }, fav: { idx: 0, entries: [], mode: 'favorites' } };
+  var stripState = { watch: { idx: 0, entries: [] }, fav: { idx: 0, entries: [] } };
 
   /* ─── Best Of category filter (All / Anime / TV Shows / Movies) ──────────
    * Categories intentionally overlap: an anime film (e.g. Perfect Blue) shows
@@ -829,21 +825,6 @@
     var st = stripState[kind];
     var strip = el('dks-' + kind + '-strip');
     el('dks-' + kind + '-caret').style.left = (st.idx * POSTER_PITCH + 45 - strip.scrollLeft) + 'px';
-  }
-
-  function fillWatchDetail(e) {
-    var d = el('dks-watch-detail');
-    var epText = 'EP ' + (e.epWatched || 0) + (e.epTotal ? ' / ' + e.epTotal : '');
-    var pct = e.epTotal ? Math.round((e.epWatched / e.epTotal) * 100) : null;
-    d.innerHTML =
-      '<div class="dks-d-row1"><span class="dks-d-title"></span><span class="dks-d-ep"></span></div>' +
-      '<div class="dks-d-bar"><div class="dks-bar-fill"></div></div>' +
-      '<div class="dks-d-meta-row"><span class="dks-d-meta"></span><div class="dks-btns"></div></div>';
-    d.querySelector('.dks-d-title').textContent = e.title;
-    d.querySelector('.dks-d-ep').textContent = epText + (pct !== null ? ' · ' + pct + '%' : '');
-    d.querySelector('.dks-bar-fill').style.width = (pct || 0) + '%';
-    d.querySelector('.dks-d-meta').textContent = (e.kind || 'SERIES') + ' · ' + (relTime(e.updatedAt) || 'recently');
-    fillBtns(d.querySelector('.dks-btns'), mediaBrandDefs(e));
   }
 
   function epLabel(e) {
@@ -976,22 +957,17 @@
     el('dks-' + kind + '-zone').classList.add('live');
     caretUpdate(kind);
     if (kind === 'watch') {
-      if (st.mode === 'recent') fillRecentDetail(st.entries[idx]);
-      else fillWatchDetail(st.entries[idx]);
+      fillRecentDetail(st.entries[idx]);
     } else fillFavDetail(st.entries[idx]);
   }
 
-  function renderStrip(kind, entries, mode) {
+  function renderStrip(kind, entries) {
     var st = stripState[kind];
-    st.mode = mode || (kind === 'fav' ? 'favorites' : 'watching');
     var all = entries || [];
     var hadAny = all.length > 0;
     if (kind === 'fav') all = all.filter(matchesFavFilter);
-    /* Recent caps at the 10 most recent; a "see more" tile (below) links to the
-       full Simkl history whenever it's the active tab and there's anything to
-       show. Sort by watch time first - don't trust the feed to be newest-first,
-       or the cap could silently drop the newest watches instead of the oldest. */
-    var isRecent = kind === 'watch' && st.mode === 'recent';
+    // Sort before limiting the shelf to the newest ten titles.
+    var isRecent = kind === 'watch';
     if (isRecent) all = all.slice().sort(function (a, b) { return (b.watchedAt || 0) - (a.watchedAt || 0); });
     st.entries = isRecent ? all.slice(0, RECENT_LIMIT) : all;
     st.idx = 0;
@@ -1022,7 +998,7 @@
       poster.appendChild(img);
       loadPoster(img, e.poster);
 
-      if (kind === 'watch' && st.mode === 'recent') {
+      if (isRecent) {
         var rprog = recentProgress(e);
         var rol = document.createElement('div'); rol.className = 'dks-poster-ol';
         var rrow = document.createElement('div'); rrow.className = 'dks-ol-row';
@@ -1042,27 +1018,6 @@
           rol.appendChild(rbar);
         }
         poster.appendChild(rol);
-      } else if (kind === 'watch') {
-        var pct = e.epTotal ? Math.round((e.epWatched / e.epTotal) * 100) : null;
-        var ol = document.createElement('div'); ol.className = 'dks-poster-ol';
-        var row = document.createElement('div'); row.className = 'dks-ol-row';
-        var ep = document.createElement('span'); ep.className = 'dks-ol-ep';
-        ep.textContent = 'EP ' + (e.epWatched || 0) + (e.epTotal ? ' / ' + e.epTotal : '');
-        row.appendChild(ep);
-        if (pct !== null) {
-          var pctEl = document.createElement('span'); pctEl.className = 'dks-ol-pct';
-          pctEl.textContent = pct + '%';
-          row.appendChild(pctEl);
-        }
-        ol.appendChild(row);
-        if (pct !== null) {
-          var bar = document.createElement('div'); bar.className = 'dks-bar';
-          var fill = document.createElement('div'); fill.className = 'dks-bar-fill';
-          fill.style.width = pct + '%';
-          bar.appendChild(fill);
-          ol.appendChild(bar);
-        }
-        poster.appendChild(ol);
       } else if (e.score) {
         var badge = document.createElement('span'); badge.className = 'dks-badge';
         badge.textContent = '★' + scoreText(e.score);
@@ -1087,7 +1042,7 @@
       strip.appendChild(wrap);
     });
 
-    /* Recent's 11th tile: a "see more" card linking to the full Trakt history. */
+    /* Recent's 11th tile: a "see more" card linking to the full Simkl history. */
     if (isRecent) strip.appendChild(buildSeeMore());
 
     /* Final prototype behavior: poster 0 pre-selected (ring + caret + detail),
@@ -1116,26 +1071,40 @@
 
   /* which range is currently selected per strip, so a slow fetch from an
      inactive tab can't clobber the active one */
-  var activeRange = { watch: 'watching', fav: 'favorites' };
+  var activeRange = { watch: 'recent', fav: 'favorites' };
+
+  function fetchEntries(range) {
+    if (MOCK) return Promise.resolve(mockFeedEntries(range));
+    return fetch(N8N_MEDIA_FEED_WEBHOOK + '?range=' + range + '&t=' + Date.now())
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { return ((d && d.entries) || []).map(normalizeEntry); });
+  }
 
   function loadFeedRange(range, kind) {
     var cacheKey = 'feed_' + range;
-    if (dataCache[cacheKey]) { renderStrip(kind, dataCache[cacheKey], range); return; }
-    if (MOCK) { dataCache[cacheKey] = mockFeedEntries(range); renderStrip(kind, dataCache[cacheKey], range); return; }
-    if (!N8N_MEDIA_FEED_WEBHOOK) { renderStrip(kind, [], range); return; }
-    fetch(N8N_MEDIA_FEED_WEBHOOK + '?range=' + range + '&t=' + Date.now())
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (d) {
-        var entries = ((d && d.entries) || []).map(normalizeEntry);
-        dataCache[cacheKey] = entries;
-        if (!activeRange[kind] || range === activeRange[kind]) renderStrip(kind, entries, range);
-        /* Watching data feeds Recent's progress borrow/inference - if Recent
-           rendered first (fetch race), refresh it now that Watching is here. */
-        if (range === 'watching' && activeRange.watch === 'recent' && dataCache['feed_recent']) {
-          renderStrip('watch', dataCache['feed_recent'], 'recent');
-        }
-      })
-      .catch(function () { renderStrip(kind, [], range); });
+    if (dataCache[cacheKey]) { renderStrip(kind, dataCache[cacheKey]); return; }
+    if (!MOCK && !N8N_MEDIA_FEED_WEBHOOK) { renderStrip(kind, []); return; }
+    fetchEntries(range).then(function (entries) {
+      dataCache[cacheKey] = entries;
+      if (range !== activeRange[kind]) return;
+      renderStrip(kind, entries);
+
+      // Watching only supplements missing episode totals. Never show its backlog.
+      if (kind !== 'watch' || !stripState.watch.entries.some(function (e) {
+        return e.type !== 'movie' && !e.epTotal;
+      })) return;
+      fetchEntries('watching').then(function (progress) {
+        dataCache.feed_watching = progress;
+        var selected = stripState.watch.idx;
+        var strip = el('dks-watch-strip');
+        var offset = strip.scrollLeft;
+        renderStrip('watch', entries);
+        strip.scrollLeft = offset;
+        selectPoster('watch', selected);
+      }, function () { /* Recent history remains usable without progress. */ });
+    }, function () {
+      if (range === activeRange[kind]) renderStrip(kind, []);
+    });
   }
 
   function bindStripTabs(tabsId, kind) {
@@ -1152,9 +1121,7 @@
     });
   }
 
-  /* On screen → Watching | Recent, and ★ Best Of → Favorites | Top Rated */
   if (VIDEO_ENABLED) {
-    bindStripTabs('dks-watch-tabs', 'watch');
     bindStripTabs('dks-fav-tabs', 'fav');
 
     /* Best Of category chips re-render the active tab from cache */
@@ -1166,7 +1133,7 @@
       e.target.classList.add('active');
       favFilter = f;
       var cached = dataCache['feed_' + activeRange.fav];
-      if (cached) renderStrip('fav', cached, activeRange.fav);
+      if (cached) renderStrip('fav', cached);
       /* no cache yet → a fetch is in flight; it renders with the new filter */
     });
   }
@@ -1302,7 +1269,7 @@
     loadMusic(currentRange);
     if (VIDEO_ENABLED) {
       pollNowWatching();
-      loadFeedRange('watching', 'watch');
+      loadFeedRange('recent', 'watch');
       loadFeedRange('favorites', 'fav');
     }
   }, 50);
