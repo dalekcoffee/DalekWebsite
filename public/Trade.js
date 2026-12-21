@@ -31,6 +31,7 @@
   var RARITIES = ['TD', 'S', 'C', 'U', 'R', 'PR', 'RR', 'TSR', 'OSR', 'SR', 'SP', 'SSP', 'TSP', 'SSS'];
   var TIER = { TD: 0, S: 0, C: 1, U: 2, R: 3, PR: 4, RR: 5, TSR: 6, OSR: 6, SR: 7, SP: 8, SSP: 9, TSP: 10, SSS: 11 };
   var SORTS = [
+    ['rarity-low', 'Rarity (lowest first)'],
     ['rarity', 'Rarity (highest first)'],
     ['code', 'Card number'],
     ['name', 'Name A to Z'],
@@ -1076,7 +1077,11 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           return function (a, b) {
             var r = 0;
             if (mode === 'name') r = cmpText(a.name, b.name);
-            else if (mode === 'rarity') r = rarityRank(b.rarity) - rarityRank(a.rarity);
+            else if (mode === 'rarity' || mode === 'rarity-low') {
+              var left = rarityRank(a.rarity), right = rarityRank(b.rarity);
+              // Keep unknown and missing rarities last in either direction.
+              r = mode === 'rarity-low' && left >= 0 && right >= 0 ? left - right : right - left;
+            }
             else if (mode === 'high') r = mk(a, b, -1);
             else if (mode === 'low') r = mk(a, b, 1);
             else if (mode === 'copies') r = b.count - a.count;
