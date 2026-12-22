@@ -933,6 +933,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var max = function (c) { return bring ? BRING_MAX : c.count; };
         var mine = picks[kind];
         var current = [], shown = 0;
+        var deck = null; // inventory code -> copies the pasted deck needs
 
         function sel(label, first) {
           var n = el('select'); n.setAttribute('aria-label', label);
@@ -1001,7 +1002,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           sp.appendChild(minus); sp.appendChild(qn); sp.appendChild(plus);
           t.appendChild(a); t.appendChild(tg);
           t.appendChild(el('div', 'dct-n', c.name));
-          if (bring) { if (c.set) t.appendChild(el('div', 'dct-oh', c.set)); } else t.appendChild(el('div', 'dct-oh', 'On hand: ' + c.count));
+          if (bring) { if (c.set) t.appendChild(el('div', 'dct-oh', c.set)); } else t.appendChild(el('div', 'dct-oh', 'On hand: ' + c.count + (deck ? ' \u00b7 Deck: ' + deck.get(c.code) : '')));
           t.appendChild(el('div', 'dct-pr', priceText(c)));
           t.appendChild(sp);
           t.__minus = minus; t.__plus = plus; t.__qn = qn;
@@ -1096,6 +1097,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           var tokens = text.split(/\s+/).filter(Boolean).map(function (t) { return norm(t) || t; });
           var se = setSel.value, ra = raritySel.value, co = colourSel.value;
           var list = items.filter(function (c) {
+            if (deck && !deck.has(c.code)) return false;
             if (se && c.set !== se) return false;
             if (ra && c.rarity !== ra) return false;
             if (co && c.colour !== co) return false;
@@ -1103,11 +1105,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           });
           list.sort(sorter(sortSel.value));
           count.textContent = list.length + ' of ' + items.length + ' cards';
-          clear.className = 'dct-clr' + (text || se || ra || co ? '' : ' dct-hide');
+          clear.className = 'dct-clr' + (deck || text || se || ra || co ? '' : ' dct-hide');
           while (grid.firstChild) grid.removeChild(grid.firstChild);
           current = list; shown = 0; box.scrollTop = 0;
           fill();
           box.className = 'dct-sc' + (list.length ? '' : ' dct-hide');
+          empty.textContent = deck && !text && !se && !ra && !co ? 'None of the cards in this deck are available right now.' : 'No card matches. Clear the filters to see everything.';
           empty.className = 'dct-msg' + (list.length ? ' dct-hide' : '');
           refreshBar();
         }
@@ -1115,9 +1118,16 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         [setSel, raritySel, colourSel, sortSel].forEach(function (n) { n.addEventListener('change', render); });
         clear.addEventListener('click', function () {
           q.value = ''; setSel.value = ''; raritySel.value = ''; colourSel.value = '';
+          if (deck) { deck = null; tools.clearDeck(); }
           render();
         });
-        return { render: render, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
+        function setDeck(map) {
+          if (!map && !deck) return;
+          if (map && !deck) { q.value = ''; setSel.value = ''; raritySel.value = ''; colourSel.value = ''; }
+          deck = map;
+          render();
+        }
+        return { render: render, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
       }
 
       panes.take = makePane('take', cards, takeHost);
@@ -1187,6 +1197,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       const tools = tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh() {
         Object.values(panes).forEach(pane => pane.refresh());
         refreshBar();
+      }, filterDeck(map) {
+        // show the tab first: a hidden grid has no height to fill against
+        if (map && hasNeed) showTab('take');
+        panes.take.setDeck(map);
       }});
       return { render: function () { panes.take.render(); if (panes.bring) panes.bring.render(); refreshBar(); } };
     }
