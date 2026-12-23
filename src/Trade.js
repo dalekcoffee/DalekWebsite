@@ -1013,6 +1013,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var setSel = sel('Set', 'All sets'), raritySel = sel('Rarity', 'All rarities'), colourSel = sel('Colour', 'All colours');
         var sortSel = el('select'); sortSel.setAttribute('aria-label', 'Sort');
         (bring ? SORTS_NEED : SORTS).forEach(function (x) { opt(sortSel, x[0], x[1]); });
+        if (bring) sortSel.value = 'low';
         tb.appendChild(q); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel); tb.appendChild(sortSel);
         host.appendChild(tb);
 
