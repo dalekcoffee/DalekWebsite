@@ -1191,23 +1191,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           render();
         });
         var buttons = guide.querySelectorAll('button');
-        if (!bring && hasNeed) {
-          var offers = el('span', 'dct-guide-entry', 'Offer only');
-          OFFER_ONLY.forEach(function (code) {
-            if (!need.some(function (card) { return card.rarity === code; })) return;
-            var shortcut = el('button');
-            shortcut.type = 'button';
-            shortcut.appendChild(rarityPill(code));
-            shortcut.setAttribute('aria-label', 'Offer ' + code + ' cards');
-            shortcut.addEventListener('click', function () {
-              showTab('need');
-              panes.bring.showRarity(code);
-            });
-            offers.appendChild(shortcut);
-          });
-          if (offers.childElementCount) guide.appendChild(offers);
-        }
-        if (guide.querySelector('button')) host.insertBefore(guide, tb);
+        if (buttons.length) host.insertBefore(guide, tb);
         var summary = el('option');
         summary.disabled = true;
         summary.value = 'multiple';
@@ -1385,14 +1369,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           deck = map;
           render();
         }
-        function showRarity(code) {
-          q.value = setSel.value = colourSel.value = '';
-          selected.clear();
-          selected.add(code);
-          render();
-          guide.querySelector('button[value="' + code + '"]').focus();
-        }
-        return { render: render, showRarity: showRarity, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
+        return { render: render, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
       }
 
       if (!shared) panes.take = makePane('take', cards, takeHost);

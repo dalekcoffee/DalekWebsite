@@ -28,12 +28,10 @@ for(const width of [1366,375]){
  const guide=p.locator('#dct-p-take .dct-guide')
  assert.match(await guide.innerText(),/Super Rare/)
  assert.equal(await guide.locator('.dct-r-SR').count(),1)
+ assert.doesNotMatch(await guide.innerText(),/Offer only/i)
  for(const code of ['SP','SSP','TSP','SSS']){
-   await guide.getByRole('button',{name:'Offer '+code+' cards'}).click()
-   assert.equal(await p.inputValue('#dct-p-need select[aria-label="Rarity"]'),code)
-   assert.ok(await p.locator('#dct-p-need .dct-t .dct-r-'+code).first().isVisible())
-   await p.click('#dct-p-need .dct-clr')
-   await p.click('#dct-tab-take')
+   assert.equal(await guide.locator('.dct-r-'+code).count(),0)
+   assert.equal(await p.locator('#dct-p-take option[value="'+code+'"]').count(),0)
  }
  const bg=locator=>locator.first().evaluate(el=>getComputedStyle(el).backgroundColor)
  assert.equal(await bg(guide.locator('.dct-r-SR')),await bg(p.locator('.dct-t .dct-r-SR')))
