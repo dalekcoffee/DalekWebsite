@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 const url=(process.env.TEST_BASE || 'http://localhost:3000/')+'trading/'
-const card=(code,count,rarity)=>({code,count,rarity,name:'Pal',market:120,set:'BP01'})
+const card=(code,count,rarity)=>({code,count,rarity,name:'Pal',market:120,set:code.split('-')[0]})
 try {
 for(const width of [1366,375]){
  const p=await browser.newPage({viewport:{width,height:850}})
@@ -13,7 +13,7 @@ for(const width of [1366,375]){
    Object.defineProperty(navigator,'share',{value:async data=>window.shared=data.url})
  })
  await p.route('**/*',r=>r.request().url().startsWith(url.split('trading/')[0])?r.continue():
- r.request().url().includes('palcafe-card-list')?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{v:1,at:Date.now(),cards:[card('BP01-030SR',1,'SR'),card('BP01-030',2,'C'),card('BP01-070',1,'C'),card('SS01-002SR',1,'SR')],need:[card('BP02-001SSP',1,'SSP')]}}):r.abort())
+ r.request().url().includes('palcafe-card-list')?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{v:1,at:Date.now(),cards:[card('PR-007',1,'PR'),card('SOUL-030',1,'TD'),card('PR-007S',1,'PR'),card('BP01-030SR',1,'SR'),card('BP01-030',2,'C'),card('BP01-070',1,'C'),card('SS01-002SR',1,'SR')],need:[card('PR-023',1,'PR'),card('SOUL-002',1,'SSS'),card('PR-023S',1,'PR'),card('BP02-001SSP',1,'SSP')]}}):r.abort())
  const click=text=>p.getByText(text,{exact:true}).first().click()
  const review=p.locator('.pick-review')
  const tiles=()=>p.locator('#dct-p-take .dct-t').evaluateAll(ts=>ts.map(t=>t.dataset.code).sort())
@@ -31,7 +31,8 @@ for(const width of [1366,375]){
  assert.equal(await p.evaluate(()=>window.copied),'2 BP01-001')
  await click('Add available cards')
  await p.click('#dct-tab-need')
- await p.click('#dct-p-need [data-act="+"]')
+ assert.deepEqual(await p.locator('#dct-p-need .dct-t').evaluateAll(ts=>ts.map(t=>t.dataset.code).sort()),['BP02-001SSP','PR-023S'])
+ await p.click('#dct-p-need [data-code="BP02-001SSP"] [data-act="+"]')
  await click('Copy link')
  const link=await p.evaluate(()=>window.copied)
  assert.match(link,/#pick=BP01-030:2,BP01-030SR:1~BP02-001SSP:1/)
@@ -53,7 +54,7 @@ for(const width of [1366,375]){
  assert(await review.isHidden())
 
  // Palify export: name line, SS code, rarity variant and an absent card
- const all=['BP01-030','BP01-030SR','BP01-070','SS01-002SR']
+ const all=['BP01-030','BP01-030SR','BP01-070','PR-007','PR-007S','SOUL-030','SS01-002SR']
  assert.deepEqual(await tiles(),all)
  assert(await p.locator('.pick-format').isVisible())
  const palify='# Test 5? (50 cards)\n4x Chillet – Dragon Whisperer [BP01-030]\n2x Chillet – Final Frostneedle [SS01-002]\n1x Pengullet – Invincible Payload? [TD04-001]'

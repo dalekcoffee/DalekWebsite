@@ -651,11 +651,16 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       tick = setInterval(showStatus, reduced() ? 5000 : 1000);
     }
 
+    function showMissingCard(card) {
+      // Full-art promos share the PR rarity with regular promos.
+      return !/^(PR|SOUL)-/.test(card.code) || /^PR-\d+S$/.test(card.code);
+    }
+
     function accept(data) {
       if (!data || typeof data !== 'object' || data.v !== 1 || !Array.isArray(data.cards)) return false;
       if (typeof data.at !== 'number' || !(data.at >= 0)) return false;
       var list = clean(data, 'cards');
-      var needList = clean(data, 'need');
+      var needList = clean(data, 'need').filter(showMissingCard);
       if (data.cards.length && !list.length) return false;
       if (!list.length && !(data.at > 0)) return false;
       stopTimers();
