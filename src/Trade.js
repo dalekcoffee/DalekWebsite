@@ -133,8 +133,11 @@ import { tradeTools } from "./tradeTools.js"
 .dct :is(input,select,button,.dct-art,.dct-zp,.dct-sp){border-radius:8px}
 .dct-t{border-radius:12px}
 .dct-r{border-color:#765c40;color:var(--gold);border-radius:4px}
-.dct-guide{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;padding:12px 16px 0;color:#cebead;font-size:12px}
+.dct-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 16px 0;color:#cebead;font-size:12px}
 .dct-guide strong{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.dct-guide button{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;min-height:34px;font-size:12px;color:inherit}
+.dct-guide button:hover{border-color:var(--gold)}
+.dct-guide button[aria-pressed=true]{border-color:var(--gold);background:#473421;color:#fff;box-shadow:inset 0 0 0 1px var(--gold)}
 .dct-guide-entry{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .dct-r{display:inline-flex;align-items:center;justify-content:center;min-width:21px;padding:2px 5px;line-height:1.25;font-size:11px;letter-spacing:.04em}
 .dct-r-TD{background:#253336;border-color:#58838a;color:#afe0e5}
@@ -212,19 +215,27 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     pill.title = RARITY_NAMES[code] || code;
     return pill;
   }
-  function rarityGuide(rars) {
+  function rarityGuide(rars, toggle) {
     var guide = el('div', 'dct-guide');
+    guide.setAttribute('role', 'group');
+    guide.setAttribute('aria-label', 'Filter by one or more rarities');
     guide.appendChild(el('strong', null, 'Rarity guide'));
+    guide.appendChild(el('span', null, 'Select one or more'));
     var parallels = el('span', 'dct-guide-entry');
     RARITIES.forEach(function (code) {
       if (!rars[code]) return;
-      if (!RARITY_NAMES[code]) {
-        parallels.appendChild(rarityPill(code));
-        return;
+      var button = el('button');
+      button.type = 'button';
+      button.value = code;
+      button.setAttribute('aria-pressed', 'false');
+      button.appendChild(rarityPill(code));
+      button.addEventListener('click', function () { toggle(code); });
+      if (RARITY_NAMES[code]) {
+        button.append(RARITY_NAMES[code]);
+        guide.appendChild(button);
+      } else {
+        parallels.appendChild(button);
       }
-      var entry = el('span', 'dct-guide-entry');
-      entry.append(rarityPill(code), RARITY_NAMES[code]);
-      guide.appendChild(entry);
     });
     if (parallels.childElementCount) {
       parallels.append('Parallel chase cards');
@@ -1021,8 +1032,31 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         // filter menus: only values present
         var sets = {}, rars = {}, cols = {};
         items.forEach(function (c) { if (c.set) sets[c.set] = 1; if (c.rarity) rars[c.rarity] = 1; if (c.colour) cols[c.colour] = 1; });
-        var guide = rarityGuide(rars);
-        if (guide.childElementCount > 1) host.insertBefore(guide, tb);
+        var selected = new Set();
+        var guide = rarityGuide(rars, function (code) {
+          if (selected.has(code)) selected.delete(code);
+          else selected.add(code);
+          render();
+        });
+        var buttons = guide.querySelectorAll('button');
+        if (buttons.length) host.insertBefore(guide, tb);
+        var summary = el('option');
+        summary.disabled = true;
+        summary.value = 'multiple';
+        raritySel.appendChild(summary);
+        function syncRarities() {
+          buttons.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(selected.has(button.value)));
+          });
+          summary.hidden = selected.size < 2;
+          summary.textContent = selected.size + ' rarities';
+          raritySel.value = selected.size > 1 ? summary.value : (selected.values().next().value || '');
+        }
+        raritySel.addEventListener('change', function () {
+          selected.clear();
+          if (raritySel.value) selected.add(raritySel.value);
+          render();
+        });
         Object.keys(sets).sort(cmpText).forEach(function (v) { opt(setSel, v, v); });
         RARITIES.slice().reverse().concat(Object.keys(rars).filter(function (r) { return RARITIES.indexOf(r) < 0; }).sort())
           .forEach(function (v) { if (rars[v]) opt(raritySel, v, v); });
@@ -1150,11 +1184,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           var text = q.value.trim().toLowerCase();
           var ntext = norm(text);
           var tokens = text.split(/\s+/).filter(Boolean).map(function (t) { return norm(t) || t; });
-          var se = setSel.value, ra = raritySel.value, co = colourSel.value;
+          syncRarities();
+          var se = setSel.value, ra = selected.size, co = colourSel.value;
           var list = items.filter(function (c) {
             if (deck && !deck.has(c.code)) return false;
             if (se && c.set !== se) return false;
-            if (ra && c.rarity !== ra) return false;
+            if (ra && !selected.has(c.rarity)) return false;
             if (co && c.colour !== co) return false;
             return matches(c, text, ntext, tokens);
           });
@@ -1170,15 +1205,15 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           refreshBar();
         }
         q.addEventListener('input', render);
-        [setSel, raritySel, colourSel, sortSel].forEach(function (n) { n.addEventListener('change', render); });
+        [setSel, colourSel, sortSel].forEach(function (n) { n.addEventListener('change', render); });
         clear.addEventListener('click', function () {
-          q.value = ''; setSel.value = ''; raritySel.value = ''; colourSel.value = '';
+          q.value = ''; setSel.value = ''; selected.clear(); colourSel.value = '';
           if (deck) { deck = null; tools.clearDeck(); }
           render();
         });
         function setDeck(map) {
           if (!map && !deck) return;
-          if (map && !deck) { q.value = ''; setSel.value = ''; raritySel.value = ''; colourSel.value = ''; }
+          if (map && !deck) { q.value = ''; setSel.value = ''; selected.clear(); colourSel.value = ''; }
           deck = map;
           render();
         }
