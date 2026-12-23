@@ -6,7 +6,7 @@ const sides = ['take', 'bring']
 export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh, filterDeck}) {
   const inventory = {take: cards, bring: need}
   const base = location.origin + location.pathname
-  const encode = () => sides.map(side => Object.entries(picks[side]).map(([id,n]) => id+':'+n).join(',')).join('~')
+  const encode = () => sides.map(side => Object.entries(picks[side]).map(([id,n]) => id+':'+n).join(',')).join('~') + (picks.cash ? '~'+picks.cash : '')
   const shareUrl = () => base+'#pick='+encode()
   const shared = location.hash.startsWith('#pick=')
   const header = el('div','pick-tools')
@@ -31,7 +31,11 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     if (!raw) return
     const errors = []
     const parts = raw.split('~')
-    if (parts.length > 2 || raw.length > 400000) throw Error()
+    if (parts.length > 3 || raw.length > 400000) throw Error()
+    if (parts.length === 3) {
+      if (!/^[1-9][0-9]{0,13}$/.test(parts[2])) throw Error()
+      picks.cash = Number(parts[2])
+    }
     sides.forEach((side,i) => {
       if (!parts[i]) return
       const byCode = new Map(inventory[side].map(c=>[c.code,c]))
@@ -50,6 +54,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
   try {
     restore(shared ? decodeURIComponent(location.hash.slice(6)) : localStorage.getItem(storageKey))
   } catch {
+    picks.cash = 0
     sides.forEach(side=>Object.keys(picks[side]).forEach(k=>delete picks[side][k]))
     message.textContent = 'Couldn’t load these picks. Check the link or browser storage permissions.'
   }
@@ -220,6 +225,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     controls.forEach(b=>b.disabled=!any)
     review.hidden=!any
     rows.replaceChildren()
+    if (picks.cash) rows.append(el('div',null,'Cash offered · $'+(picks.cash/100).toFixed(2)))
     for(const side of sides) for(const r of pickRows(side)) {
       rows.append(el('div',null,(side==='take'?'Take':'Bring')+' · '+r.qty+' × '+r.code+' · '+r.name))
     }

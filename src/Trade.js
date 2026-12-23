@@ -344,17 +344,36 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
   function noteLine(t) { return t.nomkt ? plural(t.nomkt, 'card', 'cards') + ' without a market price counted as $0.00' : ''; }
   var SHEET_FOOT = 'Prices are TCGplayer market prices.';
 
-  // take - bring: above zero the visitor receives more value ("in your favour"), below zero the owner does ("in my favour").
-  function diffLine(takeT, bringT, label) {
-    var d = takeT.total - bringT.total;
-    if (Math.abs(d) < EVEN_CENTS) return 'Even trade';
-    return (label ? 'Difference (TCGplayer market): ' : 'Difference: ') + money(Math.abs(d)) + (d > 0 ? ' in your favour' : ' in my favour');
+  // Positive means the visitor receives more value than they give.
+  function balance(take, bring, cash) {
+    if (take.nomkt || bring.nomkt) return { text: 'Balance unavailable · Missing market prices' };
+    var gap = take.total - bring.total - cash;
+    var amount = Math.abs(gap);
+    var fair = amount <= EVEN_CENTS;
+    var text = fair ? 'Fair trade' : gap > 0 ? 'Favours you' : 'Favours Dalek';
+    text += amount ? ' · ' + money(amount) + ' difference' : ' · Equal value';
+    // Reserve the middle fifth for the fair range. Beyond it, scale by the larger offer.
+    var scale = Math.max(1, take.total, bring.total + cash);
+    var offset = fair ? 10 * amount / EVEN_CENTS : 12 + 36 * (amount - EVEN_CENTS) / scale;
+    return { text: text, position: 50 + Math.sign(gap) * offset };
   }
 
-  // What the sheet shows, shared by print and PNG. Take picks only = today's plain layout; with bring picks, one section per side.
-  function sheetModel(take, bring) {
+  function balanceMeter(result) {
+    var meter = el('div', 'dct-balance');
+    meter.appendChild(el('strong', null, result.text));
+    if (result.position == null) return meter;
+    var track = el('div', 'dct-track');
+    track.setAttribute('aria-hidden', 'true');
+    track.style.setProperty('--position', result.position + '%');
+    var labels = el('div', 'dct-scale');
+    labels.append(el('span', null, 'Dalek'), el('span', null, 'Fair ±' + money(EVEN_CENTS)), el('span', null, 'You'));
+    meter.append(track, labels);
+    return meter;
+  }
+
+  function sheetModel(take, bring, cash) {
     var tt = totals(take), bt = totals(bring);
-    if (!bring.length) {
+    if (!bring.length && !cash) {
       return { plain: true, tt: tt, picked: tt.picked, note: noteLine(tt), items: take.map(function (r) { return { k: 'row', r: r }; }) };
     }
     var items = [];
@@ -364,13 +383,14 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       s[1].forEach(function (r) { items.push({ k: 'row', r: r, sec: s[0] }); });
       items.push({ k: 'tot', text: totalLine(s[2]), sec: s[0] });
     });
-    if (take.length) items.push({ k: 'diff', text: diffLine(tt, bt, true) });
+    if (cash) items.push({ k: 'tot', text: 'You offer ' + money(cash) + ' cash · Total with cards ' + money(bt.total + cash) });
+    if (take.length) items.push({ k: 'diff', text: balance(tt, bt, cash).text });
     var nom = tt.nomkt + bt.nomkt;
     return { plain: false, picked: tt.picked + bt.picked, note: nom ? plural(nom, 'card', 'cards') + ' without a market price counted as $0.00' : '', items: items };
   }
 
   // Print: one real-layout document in a new window. Rows that do not fit go on further pages (measured, not guessed).
-  function printSheet(w, title, take, bring, d) {
+  function printSheet(w, title, take, bring, d, cash) {
     var doc = w.document;
     doc.open();
     doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Pick sheet</title><style>' + SHEET_CSS + '</style></head><body></body></html>');
@@ -381,7 +401,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (text != null) n.textContent = text;
       return n;
     }
-    var model = sheetModel(take, bring);
+    var model = sheetModel(take, bring, cash);
     var when = whenText(d) + ' \u00b7 ' + plural(model.picked, 'card', 'cards');
     var sheets = [];
     function newSheet() {
@@ -454,7 +474,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
   }
 
   // PNG: 4 x 6 in at 203 dpi (the label printer), laid out with canvas measureText. -> array of canvases
-  function pngPages(title, take, bring, d) {
+  function pngPages(title, take, bring, d, cash) {
     var DPI = 203, P = DPI / 72;
     var W = Math.round(4 * DPI), H = Math.round(6 * DPI);
     var M = Math.round(0.1 * DPI);
@@ -462,7 +482,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     var top = M, bottom = M + Math.round(5.74 * DPI);
     var SANS = 'Arial, Helvetica, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', MONO = '"Courier New", Courier, monospace';
     function font(pt, weight, fam) { return weight + ' ' + (pt * P).toFixed(2) + 'px ' + fam; }
-    var model = sheetModel(take, bring);
+    var model = sheetModel(take, bring, cash);
     var when = whenText(d) + ' \u00b7 ' + plural(model.picked, 'card', 'cards');
 
     var probe = document.createElement('canvas').getContext('2d');
@@ -796,7 +816,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     // ---- the list, built once ----
     // `need` = the cards the owner still needs (may be empty: then there are no tabs and the view is the plain trade list).
     function buildList(need) {
-      var picks = { take: {}, bring: {} };
+      var picks = { take: {}, bring: {}, cash: 0 };
       var panes = {};
       var hasNeed = need.length > 0;
 
@@ -819,12 +839,50 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (hasNeed) listWrap.appendChild(needHost);
 
       var bar = el('div', 'dct-sel');
-      var sum = el('p', 'dct-sum', ''); sum.setAttribute('role', 'status');
+      var sum = el('div', 'dct-sum', ''); sum.setAttribute('role', 'status');
       var clearPicks = el('button', null, 'Clear picks'); clearPicks.type = 'button';
       var printBtn = el('button', null, 'Print pick sheet'); printBtn.type = 'button';
       var dlBtn = el('button', null, 'Download pick sheet (PNG)'); dlBtn.type = 'button';
       var note = el('p', 'dct-note dct-hide', '');
-      bar.appendChild(sum); bar.appendChild(clearPicks); bar.appendChild(printBtn); bar.appendChild(dlBtn); bar.appendChild(note);
+      var offer = el('button', 'dct-offer', 'Offer cash');
+      offer.type = 'button';
+      var editor = el('div', 'dct-cash');
+      var field = el('input');
+      field.type = 'text';
+      field.inputMode = 'decimal';
+      field.setAttribute('aria-label', 'Cash you offer in dollars');
+      var exact = el('button', null, 'Match difference');
+      var remove = el('button', null, 'Remove cash');
+      exact.type = remove.type = 'button';
+      var error = el('span', 'dct-error');
+      error.setAttribute('role', 'alert');
+      editor.append('You offer $', field, exact, remove, error);
+      var editing = false;
+      var autoCash = false;
+      function matchCash() {
+        editing = autoCash = true;
+        refreshBar();
+        field.focus();
+        field.select();
+      }
+      offer.onclick = exact.onclick = matchCash;
+      remove.onclick = function () {
+        editing = autoCash = false;
+        picks.cash = 0;
+        refreshBar();
+        offer.focus();
+      };
+      field.oninput = function () {
+        autoCash = false;
+        var value = field.value.trim().replace(',', '.');
+        var valid = !value || /^(?:[0-9]{1,12}(?:[.][0-9]{0,2})?|[.][0-9]{1,2})$/.test(value);
+        error.textContent = valid ? '' : 'Enter a positive dollar amount with up to two decimal places. Cash excluded.';
+        field.setAttribute('aria-invalid', String(!valid));
+        picks.cash = valid ? Math.round(Number(value) * 100) : 0;
+        refreshBar();
+      };
+      bar.append(sum, offer, editor);
+      bar.appendChild(clearPicks); bar.appendChild(printBtn); bar.appendChild(dlBtn); bar.appendChild(note);
       listWrap.appendChild(bar);
       listWrap.appendChild(el('p', 'dct-fn', FOOTNOTE));
 
@@ -845,17 +903,41 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       function refreshBar() {
         var takeT = totals(pickRows('take')), bringT = totals(pickRows('bring'));
         var any = takeT.picked + bringT.picked;
+        var priced = !takeT.nomkt && !bringT.nomkt;
+        if (!takeT.picked) {
+          editing = autoCash = false;
+          picks.cash = 0;
+        }
+        if (!editing && picks.cash) {
+          editing = true;
+          field.value = (picks.cash / 100).toFixed(2);
+        }
+        if (autoCash) {
+          picks.cash = priced ? Math.max(0, takeT.total - bringT.total) : 0;
+          field.value = (picks.cash / 100).toFixed(2);
+        }
+        if (!editing || autoCash) {
+          field.removeAttribute('aria-invalid');
+          error.textContent = '';
+        }
+        exact.disabled = !priced;
+        offer.disabled = !takeT.picked;
+        offer.hidden = editing;
+        editor.hidden = !editing;
         while (sum.firstChild) sum.removeChild(sum.firstChild);
         if (!any) {
           sum.appendChild(el('span', null, 'No cards picked yet'));
-        } else if (!hasNeed) {
-          var s = plural(takeT.picked, 'card', 'cards') + ' picked \u00b7 ' + totalLine(takeT);
-          if (takeT.nomkt) s += ' \u00b7 ' + takeT.nomkt + ' without a market price';
-          sum.appendChild(el('span', null, s));
         } else {
-          sum.appendChild(el('span', null, sideLine('You take', takeT)));
-          sum.appendChild(el('span', null, sideLine('You bring', bringT)));
-          sum.appendChild(el('span', null, diffLine(takeT, bringT, true)));
+          var lines = el('div', 'dct-values');
+          lines.appendChild(el('span', null, sideLine('You take', takeT)));
+          if (hasNeed || editing) lines.appendChild(el('span', null, sideLine('You bring', bringT)));
+          if (editing) lines.appendChild(el('span', null, 'Cash ' + money(picks.cash) + ' · You give ' + money(bringT.total + picks.cash)));
+          sum.appendChild(lines);
+          if (takeT.picked && (bringT.picked || editing)) {
+            sum.appendChild(balanceMeter(balance(takeT, bringT, picks.cash)));
+          } else {
+            sum.appendChild(el('span', 'dct-hint', takeT.picked ? 'Add cards or offer cash to compare values.' : 'Pick cards you want to compare values.'));
+          }
         }
         setBtn(clearPicks, !any); setBtn(printBtn, !any); setBtn(dlBtn, !any);
         tools.update(any);
@@ -1013,7 +1095,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var setSel = sel('Set', 'All sets'), raritySel = sel('Rarity', 'All rarities'), colourSel = sel('Colour', 'All colours');
         var sortSel = el('select'); sortSel.setAttribute('aria-label', 'Sort');
         (bring ? SORTS_NEED : SORTS).forEach(function (x) { opt(sortSel, x[0], x[1]); });
-        if (bring) sortSel.value = 'low';
+        sortSel.value = bring ? 'low' : 'rarity';
         tb.appendChild(q); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel); tb.appendChild(sortSel);
         host.appendChild(tb);
 
@@ -1258,13 +1340,13 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         try { w = window.open('', '_blank'); } catch (e) { w = null; }
         if (!w) { setNote('Your browser blocked the print window. Allow pop-ups for this site, or use Download.'); return; }
         setNote('');
-        try { printSheet(w, TITLE, pickRows('take'), pickRows('bring'), new Date()); } catch (e) { try { w.close(); } catch (e2) {} setNote('The pick sheet could not be made. Try Download instead.'); }
+        try { printSheet(w, TITLE, pickRows('take'), pickRows('bring'), new Date(), picks.cash); } catch (e) { try { w.close(); } catch (e2) {} setNote('The pick sheet could not be made. Try Download instead.'); }
       });
       dlBtn.addEventListener('click', function () {
         if (isOff(dlBtn)) return;
         var d = new Date();
         var pages;
-        try { pages = pngPages(TITLE, pickRows('take'), pickRows('bring'), d); } catch (e) { setNote('The pick sheet could not be made.'); return; }
+        try { pages = pngPages(TITLE, pickRows('take'), pickRows('bring'), d, picks.cash); } catch (e) { setNote('The pick sheet could not be made.'); return; }
         setNote('');
         var base = 'trade-pick-sheet-' + fileStamp(d);
         pages.forEach(function (cv, i) {
