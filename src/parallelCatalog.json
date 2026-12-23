@@ -1,0 +1,653 @@
+{
+  "date": "2026-12-23",
+  "cards": [
+    {
+      "code": "BP01-001OSR",
+      "rarity": "OSR",
+      "name": "Jormuntide Ignis – Savage Lava Dragon",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 433
+    },
+    {
+      "code": "BP01-001SSP",
+      "rarity": "SSP",
+      "name": "Jormuntide Ignis – Savage Lava Dragon",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 30057
+    },
+    {
+      "code": "BP01-002OSR",
+      "rarity": "OSR",
+      "name": "Suzaku – Hellfire Wings",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 265
+    },
+    {
+      "code": "BP01-002SP",
+      "rarity": "SP",
+      "name": "Suzaku – Hellfire Wings",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 3502
+    },
+    {
+      "code": "BP01-015SP",
+      "rarity": "SP",
+      "name": "Mounted Machine Gun",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 6297
+    },
+    {
+      "code": "BP01-023OSR",
+      "rarity": "OSR",
+      "name": "Axel's Strategy",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 564
+    },
+    {
+      "code": "BP01-023SP",
+      "rarity": "SP",
+      "name": "Axel's Strategy",
+      "set": "BP01",
+      "colour": "Red",
+      "market": 1900
+    },
+    {
+      "code": "BP01-025OSR",
+      "rarity": "OSR",
+      "name": "Chillet – Dragon Whisperer",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 2438
+    },
+    {
+      "code": "BP01-025SSP",
+      "rarity": "SSP",
+      "name": "Chillet – Dragon Whisperer",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 46892
+    },
+    {
+      "code": "BP01-026OSR",
+      "rarity": "OSR",
+      "name": "Relaxaurus – Hungry Gunner",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 664
+    },
+    {
+      "code": "BP01-026SP",
+      "rarity": "SP",
+      "name": "Relaxaurus – Hungry Gunner",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 7366
+    },
+    {
+      "code": "BP01-027OSR",
+      "rarity": "OSR",
+      "name": "Jormuntide – Surging Sea Serpent",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 427
+    },
+    {
+      "code": "BP01-027SP",
+      "rarity": "SP",
+      "name": "Jormuntide – Surging Sea Serpent",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 4405
+    },
+    {
+      "code": "BP01-046OSR",
+      "rarity": "OSR",
+      "name": "Victor's Strategy",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 228
+    },
+    {
+      "code": "BP01-046SP",
+      "rarity": "SP",
+      "name": "Victor's Strategy",
+      "set": "BP01",
+      "colour": "Blue",
+      "market": 3195
+    },
+    {
+      "code": "BP01-049OSR",
+      "rarity": "OSR",
+      "name": "Lyleen – Blessing of the Goddess",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 817
+    },
+    {
+      "code": "BP01-049SSP",
+      "rarity": "SSP",
+      "name": "Lyleen – Blessing of the Goddess",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 33430
+    },
+    {
+      "code": "BP01-050OSR",
+      "rarity": "OSR",
+      "name": "Digtoise – Seismic Drillback",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 231
+    },
+    {
+      "code": "BP01-050SP",
+      "rarity": "SP",
+      "name": "Digtoise – Seismic Drillback",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 3870
+    },
+    {
+      "code": "BP01-051OSR",
+      "rarity": "OSR",
+      "name": "Petallia – Sweet Blessings",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 300
+    },
+    {
+      "code": "BP01-051SP",
+      "rarity": "SP",
+      "name": "Petallia – Sweet Blessings",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 3756
+    },
+    {
+      "code": "BP01-070OSR",
+      "rarity": "OSR",
+      "name": "Lily's Strategy",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 611
+    },
+    {
+      "code": "BP01-070SP",
+      "rarity": "SP",
+      "name": "Lily's Strategy",
+      "set": "BP01",
+      "colour": "Green",
+      "market": 4024
+    },
+    {
+      "code": "BP01-073OSR",
+      "rarity": "OSR",
+      "name": "Helzephyr – Wings of the Moonless Night",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 398
+    },
+    {
+      "code": "BP01-073SSP",
+      "rarity": "SSP",
+      "name": "Helzephyr – Wings of the Moonless Night",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 14610
+    },
+    {
+      "code": "BP01-074OSR",
+      "rarity": "OSR",
+      "name": "Shadowbeak – Seed of Despair",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 364
+    },
+    {
+      "code": "BP01-074SP",
+      "rarity": "SP",
+      "name": "Shadowbeak – Seed of Despair",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 5473
+    },
+    {
+      "code": "BP01-075OSR",
+      "rarity": "OSR",
+      "name": "Katress – Abyssal Sorcerer",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 266
+    },
+    {
+      "code": "BP01-075SP",
+      "rarity": "SP",
+      "name": "Katress – Abyssal Sorcerer",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 5894
+    },
+    {
+      "code": "BP01-095OSR",
+      "rarity": "OSR",
+      "name": "Zoe's Strategy",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 1905
+    },
+    {
+      "code": "BP01-095SP",
+      "rarity": "SP",
+      "name": "Zoe's Strategy",
+      "set": "BP01",
+      "colour": "Purple",
+      "market": 9341
+    },
+    {
+      "code": "TD01-001TSP",
+      "rarity": "TSP",
+      "name": "Grizzbolt – Rumbling Tank",
+      "set": "TD01",
+      "colour": "Red",
+      "market": 21982
+    },
+    {
+      "code": "TD01-012TSP",
+      "rarity": "TSP",
+      "name": "Elphidran Aqua – Gentle Ripples",
+      "set": "TD01",
+      "colour": "Blue",
+      "market": 17196
+    },
+    {
+      "code": "TD02-001TSP",
+      "rarity": "TSP",
+      "name": "Mossanda – Guard Captain",
+      "set": "TD02",
+      "colour": "Green",
+      "market": 14878
+    },
+    {
+      "code": "TD02-012TSP",
+      "rarity": "TSP",
+      "name": "Astegon – Aegis Wyvern of Death",
+      "set": "TD02",
+      "colour": "Purple",
+      "market": 27597
+    },
+    {
+      "code": "BP02-001OSR",
+      "rarity": "OSR",
+      "name": "Orserk – Thunderclap Roar",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 369
+    },
+    {
+      "code": "BP02-001SSP",
+      "rarity": "SSP",
+      "name": "Orserk – Thunderclap Roar",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 13102
+    },
+    {
+      "code": "BP02-003OSR",
+      "rarity": "OSR",
+      "name": "Faleris – Marcus' Soaring Wings",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 753
+    },
+    {
+      "code": "BP02-003SP",
+      "rarity": "SP",
+      "name": "Faleris – Marcus' Soaring Wings",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 3098
+    },
+    {
+      "code": "BP02-004SP",
+      "rarity": "SP",
+      "name": "Chillet Ignis – Ember-Clad Dragon",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 5793
+    },
+    {
+      "code": "BP02-025OSR",
+      "rarity": "OSR",
+      "name": "Frostallion – Everlasting Rime",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 311
+    },
+    {
+      "code": "BP02-025SSP",
+      "rarity": "SSP",
+      "name": "Frostallion – Everlasting Rime",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 8618
+    },
+    {
+      "code": "BP02-026OSR",
+      "rarity": "OSR",
+      "name": "Foxcicle – Aurora Hymn",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 269
+    },
+    {
+      "code": "BP02-026SP",
+      "rarity": "SP",
+      "name": "Foxcicle – Aurora Hymn",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 1621
+    },
+    {
+      "code": "BP02-022OSR",
+      "rarity": "OSR",
+      "name": "Axel's Gambit",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 160
+    },
+    {
+      "code": "BP02-022SP",
+      "rarity": "SP",
+      "name": "Axel's Gambit",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 1757
+    },
+    {
+      "code": "BP02-046OSR",
+      "rarity": "OSR",
+      "name": "Victor's Gambit",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 219
+    },
+    {
+      "code": "BP02-046SP",
+      "rarity": "SP",
+      "name": "Victor's Gambit",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 1928
+    },
+    {
+      "code": "BP02-049OSR",
+      "rarity": "OSR",
+      "name": "Anubis – Noble Reaper",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 371
+    },
+    {
+      "code": "BP02-049SSP",
+      "rarity": "SSP",
+      "name": "Anubis – Noble Reaper",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 13481
+    },
+    {
+      "code": "BP02-051OSR",
+      "rarity": "OSR",
+      "name": "Bristla – Regal Gaze",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 62
+    },
+    {
+      "code": "BP02-051SP",
+      "rarity": "SP",
+      "name": "Bristla – Regal Gaze",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 1824
+    },
+    {
+      "code": "BP02-073OSR",
+      "rarity": "OSR",
+      "name": "Frostallion Noct – Eternal Darkness",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 445
+    },
+    {
+      "code": "BP02-073SSP",
+      "rarity": "SSP",
+      "name": "Frostallion Noct – Eternal Darkness",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 13086
+    },
+    {
+      "code": "BP02-074OSR",
+      "rarity": "OSR",
+      "name": "Selyne – Saya's Moonlit Beacon",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 358
+    },
+    {
+      "code": "BP02-074SP",
+      "rarity": "SP",
+      "name": "Selyne – Saya's Moonlit Beacon",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 3469
+    },
+    {
+      "code": "BP02-097OSR",
+      "rarity": "OSR",
+      "name": "Jetragon – Legendary Guardian Dragon",
+      "set": "BP02",
+      "colour": "Colorless",
+      "market": 456
+    },
+    {
+      "code": "BP02-097SSP",
+      "rarity": "SSP",
+      "name": "Jetragon – Legendary Guardian Dragon",
+      "set": "BP02",
+      "colour": "Colorless",
+      "market": 12963
+    },
+    {
+      "code": "SS01-001OSR",
+      "rarity": "OSR",
+      "name": "Grizzbolt – Cascading Voltage",
+      "set": "SS01",
+      "colour": "Red",
+      "market": 498
+    },
+    {
+      "code": "SS01-002OSR",
+      "rarity": "OSR",
+      "name": "Chillet – Final Frostneedle",
+      "set": "SS01",
+      "colour": "Blue",
+      "market": 1386
+    },
+    {
+      "code": "SS01-003OSR",
+      "rarity": "OSR",
+      "name": "Depresso – Midnight Overdrive",
+      "set": "SS01",
+      "colour": "Purple",
+      "market": 596
+    },
+    {
+      "code": "SS01-004OSR",
+      "rarity": "OSR",
+      "name": "Cattiva – Brimming Bravado",
+      "set": "SS01",
+      "colour": "Colorless",
+      "market": 308
+    },
+    {
+      "code": "SS01-005OSR",
+      "rarity": "OSR",
+      "name": "Quivern – Breath of the Wyvern",
+      "set": "SS01",
+      "colour": "Colorless",
+      "market": 2128
+    },
+    {
+      "code": "BP02-071OSR",
+      "rarity": "OSR",
+      "name": "Lily's Gambit",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 310
+    },
+    {
+      "code": "BP02-071SP",
+      "rarity": "SP",
+      "name": "Lily's Gambit",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 3627
+    },
+    {
+      "code": "BP02-094OSR",
+      "rarity": "OSR",
+      "name": "Zoe's Gambit",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 477
+    },
+    {
+      "code": "BP02-094SP",
+      "rarity": "SP",
+      "name": "Zoe's Gambit",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 7286
+    },
+    {
+      "code": "BP02-027OSR",
+      "rarity": "OSR",
+      "name": "Sweepa – Record Breaker",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 198
+    },
+    {
+      "code": "BP02-027SP",
+      "rarity": "SP",
+      "name": "Sweepa – Record Breaker",
+      "set": "BP02",
+      "colour": "Blue",
+      "market": 2142
+    },
+    {
+      "code": "BP02-050OSR",
+      "rarity": "OSR",
+      "name": "Mammorest – Gaia Crusher",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 196
+    },
+    {
+      "code": "BP02-050SP",
+      "rarity": "SP",
+      "name": "Mammorest – Gaia Crusher",
+      "set": "BP02",
+      "colour": "Green",
+      "market": 1414
+    },
+    {
+      "code": "BP02-075SP",
+      "rarity": "SP",
+      "name": "Tombat – Resonance of Shadows",
+      "set": "BP02",
+      "colour": "Purple",
+      "market": 2179
+    },
+    {
+      "code": "BP02-002OSR",
+      "rarity": "OSR",
+      "name": "Katress Ignis – Scathing Counter",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 478
+    },
+    {
+      "code": "BP02-002SP",
+      "rarity": "SP",
+      "name": "Katress Ignis – Scathing Counter",
+      "set": "BP02",
+      "colour": "Red",
+      "market": 3100
+    },
+    {
+      "code": "TD04-001TSP",
+      "rarity": "TSP",
+      "name": "Pengullet – Invincible Payload?",
+      "set": "TD04",
+      "colour": "Blue",
+      "market": 12732
+    },
+    {
+      "code": "TD04-011TSP",
+      "rarity": "TSP",
+      "name": "Lyleen Noct – Emblem of Moonlight",
+      "set": "TD04",
+      "colour": "Purple",
+      "market": null
+    },
+    {
+      "code": "TD03-001TSP",
+      "rarity": "TSP",
+      "name": "Kitsun – Determination Ablaze",
+      "set": "TD03",
+      "colour": "Red",
+      "market": null
+    },
+    {
+      "code": "TD03-011TSP",
+      "rarity": "TSP",
+      "name": "Petallia – Boundless Grace",
+      "set": "TD03",
+      "colour": "Green",
+      "market": 11600
+    },
+    {
+      "code": "BP03-093SSP",
+      "rarity": "SSP",
+      "name": "Paladius – Sworn to the Light",
+      "set": "BP03",
+      "colour": "Colorless",
+      "market": null
+    },
+    {
+      "code": "BP03-071SSP",
+      "rarity": "SSP",
+      "name": "Necromus – Sworn to the Shadow",
+      "set": "BP03",
+      "colour": "Purple",
+      "market": null
+    },
+    {
+      "code": "BP03-047OSR",
+      "rarity": "OSR",
+      "name": "Lyleen – Lily's Empress",
+      "set": "BP03",
+      "colour": "Green",
+      "market": null
+    }
+  ]
+}

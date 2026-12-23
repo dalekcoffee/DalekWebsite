@@ -7,7 +7,7 @@ import { tradeTools } from "./tradeTools.js"
  *
  * It reads the same published list as the Inventory embed, but shows no store at all: only the copies on hand and
  * the TCGplayer market price (used as a trade value). Visitors tick cards and print or download a 4 x 6 pick sheet.
- * When the list also has a `need` part (the cards still missing from the master set), a second tab "Cards I Am Missing"
+ * When the list also has a `need` part (the cards still missing from the master set), a second tab "Cards I Am Looking For"
  * lets visitors pick cards they bring (up to 4 each); the bar and the sheet then compare both sides by market value.
  * Read only: the only network calls are one GET of the list and the card art. No cookies, no storage, no forms.
  * Data text only ever goes in through textContent / createTextNode; the static shell is the only markup string.
@@ -45,7 +45,7 @@ import { tradeTools } from "./tradeTools.js"
     ['copies', 'Copies on hand']
   ];
   var SORTS_NEED = SORTS.filter(function (x) { return x[0] !== 'copies'; });
-  var NEED_LINE = 'Cards I still need for my master set. Bring one to trade.';
+  var NEED_LINE = 'I’m always looking for OSR, SP, SSP and TSP cards, even if I already have them.';
   var NO_PRICE = 'No TCGplayer market price';
   var FOOTNOTE = 'Prices are TCGplayer market prices, used as trade values. Store prices on other sites include platform fees and shipping.';
 
@@ -661,6 +661,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       var dt = parseInt(root.getAttribute('data-timeout'), 10);
       if (dt > 0 && dt < 600000) limit = dt;
     }
+    var parallels = JSON.parse(root.dataset.parallels || '{"cards":[]}');
     var shared = location.hash.startsWith('#pick=');
     root.className = 'dct';
 
@@ -740,7 +741,18 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (!data || typeof data !== 'object' || data.v !== 1 || !Array.isArray(data.cards)) return false;
       if (typeof data.at !== 'number' || !(data.at >= 0)) return false;
       var list = clean(data, 'cards');
-      var needList = clean(data, 'need').filter(showMissingCard);
+      // Keep the live feed's values and add owned parallels once per printing.
+      var wanted = new Map();
+      function include(card) {
+        if (!showMissingCard(card)) return;
+        var existing = wanted.get(card.code);
+        if (!existing) wanted.set(card.code, card);
+        else if (!existing.market && card.market) existing.market = card.market;
+      }
+      clean(data, 'need').forEach(include);
+      list.filter(function (card) { return ['OSR','SP','SSP','TSP'].includes(card.rarity); }).forEach(include);
+      clean(parallels, 'cards').forEach(include);
+      var needList = Array.from(wanted.values());
       if (data.cards.length && !list.length) return false;
       if (!list.length && !(data.at > 0)) return false;
       stopTimers();
@@ -825,7 +837,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (hasNeed) {
         tabs = el('div', 'dct-tabs'); tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Trade lists');
         takeTab = el('button', 'dct-tab', 'Cards I Have Available'); takeTab.type = 'button'; takeTab.setAttribute('role', 'tab'); takeTab.id = 'dct-tab-take';
-        needTab = el('button', 'dct-tab', 'Cards I Am Missing'); needTab.type = 'button'; needTab.setAttribute('role', 'tab'); needTab.id = 'dct-tab-need';
+        needTab = el('button', 'dct-tab', 'Cards I Am Looking For'); needTab.type = 'button'; needTab.setAttribute('role', 'tab'); needTab.id = 'dct-tab-need';
         takeTab.setAttribute('aria-controls', 'dct-p-take'); needTab.setAttribute('aria-controls', 'dct-p-need');
         tabs.appendChild(takeTab); tabs.appendChild(needTab);
         listWrap.appendChild(tabs);
@@ -885,7 +897,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (!shared) bar.append(sum, offer, editor, clearPicks);
       bar.appendChild(printBtn); bar.appendChild(dlBtn); bar.appendChild(note);
       listWrap.appendChild(bar);
-      listWrap.appendChild(el('p', 'dct-fn', shared ? 'Card values use current TCGplayer market prices.' : FOOTNOTE));
+      listWrap.appendChild(el('p', 'dct-fn', (shared ? 'Card values use TCGplayer market prices.' : FOOTNOTE) +
+        (parallels.date ? ' Supplemental prices from Palify as of ' + parallels.date + '.' : '')));
 
       function setBtn(b, off) { b.setAttribute('aria-disabled', off ? 'true' : 'false'); }
       function isOff(b) { return b.getAttribute('aria-disabled') === 'true'; }
