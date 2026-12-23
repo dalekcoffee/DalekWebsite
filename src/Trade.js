@@ -29,6 +29,10 @@ import { tradeTools } from "./tradeTools.js"
   var COLOURS = { Red: '#e06a6a', Blue: '#6aa8e0', Green: '#7cc98a', Purple: '#b38be0', Colorless: '#b9bfd0' };
   var COLOUR_ORDER = ['Red', 'Blue', 'Green', 'Purple', 'Colorless'];
   // Lowest to highest. OSR and TSR share a tier, and so do TD and S (same order as the Inventory embed).
+  var RARITY_NAMES = {
+    TD: 'Trial Deck', S: 'Soul', C: 'Common', U: 'Uncommon', R: 'Rare', TDR: 'Trial Deck Rare',
+    PR: 'Promo', RR: 'Double Rare', TSR: 'Trial Deck Super Rare', SR: 'Super Rare'
+  };
   var RARITIES = ['TD', 'S', 'C', 'U', 'R', 'TDR', 'PR', 'RR', 'TSR', 'OSR', 'SR', 'SP', 'SSP', 'TSP', 'SSS'];
   var TIER = { TD: 0, S: 0, C: 1, U: 2, R: 3, TDR: 3, PR: 4, RR: 5, TSR: 6, OSR: 6, SR: 7, SP: 8, SSP: 9, TSP: 10, SSS: 11 };
   var SORTS = [
@@ -129,6 +133,25 @@ import { tradeTools } from "./tradeTools.js"
 .dct :is(input,select,button,.dct-art,.dct-zp,.dct-sp){border-radius:8px}
 .dct-t{border-radius:12px}
 .dct-r{border-color:#765c40;color:var(--gold);border-radius:4px}
+.dct-guide{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;padding:12px 16px 0;color:#cebead;font-size:12px}
+.dct-guide strong{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.dct-guide-entry{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dct-r{display:inline-flex;align-items:center;justify-content:center;min-width:21px;padding:2px 5px;line-height:1.25;font-size:11px;letter-spacing:.04em}
+.dct-r-TD{background:#253336;border-color:#58838a;color:#afe0e5}
+.dct-r-S{background:#272740;border-color:#7978bd;color:#c7c5ff}
+.dct-r-TDR{background:#163434;border-color:#519e97;color:#a3f1e1}
+.dct-r-PR{background:#402530;border-color:#b96888;color:#ffbbd7}
+.dct-r-C{background:#2a2925;border-color:#55524a;color:#c9c4b6}
+.dct-r-U{background:#1e2c22;border-color:#4f8a62;color:#9fdcb1}
+.dct-r-R{background:#1c2836;border-color:#4b7fb5;color:#9ccbf5}
+.dct-r-RR{background:#2a2038;border-color:#8a63c2;color:#cfb1f2}
+.dct-r-TSR{background:#3a2c12;border-color:#c9a961;color:#f0d58f}
+.dct-r-SR{background:#c9a961;border-color:#e3c893;color:#14110c}
+.dct-r-OSR{background:#e08a3c;border-color:#f3b06e;color:#14110c}
+.dct-r-SP{background:#e0607a;border-color:#f39ab0;color:#14110c}
+.dct-r-SSP{background:linear-gradient(90deg,#f39ab0,#f0d58f,#9fdcb1,#9ccbf5,#cfb1f2);border-color:white;color:#14110c}
+.dct-r-TSP{background:linear-gradient(90deg,#d9a0a8,#f0d58f);border-color:white;color:#14110c}
+.dct-r-SSS{background:linear-gradient(115deg,#c99a2e,#fffbe6 40%,#e8bd4e 58%,#fff0b8);border-color:#fff6d0;color:#2a1c04}
 .dct-sp{overflow:hidden}
 .dct .dct-sp button,.dct .dct-tab{border-radius:0}
 .dct .dct-sp button,.dct .dct-qn,.dct .dct-zbtn button{font-family:inherit;color:var(--gold)}
@@ -183,6 +206,31 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
+  }
+  function rarityPill(code) {
+    var pill = el('span', 'dct-r dct-r-' + code, code);
+    pill.title = RARITY_NAMES[code] || code;
+    return pill;
+  }
+  function rarityGuide(rars) {
+    var guide = el('div', 'dct-guide');
+    guide.appendChild(el('strong', null, 'Rarity guide'));
+    var parallels = el('span', 'dct-guide-entry');
+    RARITIES.forEach(function (code) {
+      if (!rars[code]) return;
+      if (!RARITY_NAMES[code]) {
+        parallels.appendChild(rarityPill(code));
+        return;
+      }
+      var entry = el('span', 'dct-guide-entry');
+      entry.append(rarityPill(code), RARITY_NAMES[code]);
+      guide.appendChild(entry);
+    });
+    if (parallels.childElementCount) {
+      parallels.append('Parallel chase cards');
+      guide.appendChild(parallels);
+    }
+    return guide;
   }
   function norm(s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
@@ -819,7 +867,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var pic = el('div', 'dct-zp');
         var info = el('div', 'dct-zi');
         var tg = el('div', 'dct-tg');
-        var cd = el('span', 'dct-cd', ''); var rr = el('span', 'dct-r', '');
+        var cd = el('span', 'dct-cd', ''); var rr = el('span');
         tg.appendChild(cd); tg.appendChild(rr);
         var nm = el('h4', 'dct-zn', ''); nm.id = 'dct-zn';
         var setL = el('div', 'dct-zl', ''), colL = el('div', 'dct-zl', ''), ohL = el('div', 'dct-zl', ''), prL = el('div', 'dct-zl dct-zpr', '');
@@ -841,7 +889,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           while (pic.firstChild) pic.removeChild(pic.firstChild);
           pic.appendChild(artImg(c.code, true));
           cd.textContent = c.code;
-          rr.textContent = c.rarity; rr.className = c.rarity ? 'dct-r' : 'dct-hide';
+          rr.replaceChildren(...(c.rarity ? [rarityPill(c.rarity)] : []));
           nm.textContent = c.name;
           setL.textContent = c.set ? 'Set: ' + c.set : ''; setL.className = c.set ? 'dct-zl' : 'dct-hide';
           colL.textContent = c.colour ? 'Colour: ' + c.colour : ''; colL.className = c.colour ? 'dct-zl' : 'dct-hide';
@@ -973,6 +1021,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         // filter menus: only values present
         var sets = {}, rars = {}, cols = {};
         items.forEach(function (c) { if (c.set) sets[c.set] = 1; if (c.rarity) rars[c.rarity] = 1; if (c.colour) cols[c.colour] = 1; });
+        var guide = rarityGuide(rars);
+        if (guide.childElementCount > 1) host.insertBefore(guide, tb);
         Object.keys(sets).sort(cmpText).forEach(function (v) { opt(setSel, v, v); });
         RARITIES.slice().reverse().concat(Object.keys(rars).filter(function (r) { return RARITIES.indexOf(r) < 0; }).sort())
           .forEach(function (v) { if (rars[v]) opt(raritySel, v, v); });
@@ -997,7 +1047,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           a.appendChild(zb);
           var tg = el('div', 'dct-tg');
           tg.appendChild(el('span', 'dct-cd', c.code));
-          if (c.rarity) tg.appendChild(el('span', 'dct-r', c.rarity));
+          if (c.rarity) tg.appendChild(rarityPill(c.rarity));
           var sp = el('div', 'dct-sp');
           var minus = el('button', null, '\u2212'); minus.type = 'button'; minus.setAttribute('data-act', '-');
           minus.setAttribute('aria-label', bring ? 'One fewer ' + c.name : 'Remove one ' + c.name);
