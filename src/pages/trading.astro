@@ -1,16 +1,17 @@
 ---
 import Layout from '../Layout.astro'
-import links from '../Social.json'
-const discord = links.find(link => link.name === 'Discord')
 ---
 <Layout title="Trading">
   <small>☾　Palworld TCG</small>
   <h1>Trading</h1>
-  <p>Pick what you’d like from <strong>Cards I Have Available</strong>. If you have anything from <strong>Cards I Am Missing</strong>, add it to your side of the trade. You can also offer cash.</p>
-  <p>Choose <strong>Download pick sheet (PNG)</strong> below the cards and send me the image on Discord. We’ll figure out which locals we can both make and meet there to trade. {discord && <a href={discord.url}>Join my Discord server</a>}</p>
+  <p class="trade-intro">Pick what you’d like from <strong>Cards I Have Available</strong>. If you have anything from <strong>Cards I Am Missing</strong>, add it to your side of the trade. You can also offer cash.</p>
+  <p class="trade-intro">Use <strong>Copy link</strong> or <strong>Download pick sheet (PNG)</strong> below the cards. Send me the link or image on the Palworld DFW Discord server so we can pick a local event and meet there to trade.</p>
   <div id="dc-trade" data-src="https://n8n.bakalabs.dev/webhook/palcafe-card-list" data-title="Trade pick list"></div>
+  <script is:inline>
+    if (location.hash.startsWith('#pick=')) {
+      document.querySelector('main h1').textContent = 'Trade request'
+      document.querySelectorAll('.trade-intro').forEach(node => node.remove())
+    }
+  </script>
   <script>import "../Trade.js"</script>
 </Layout>
-<style>
-  a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px }
-</style>

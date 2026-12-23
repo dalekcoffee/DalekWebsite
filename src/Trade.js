@@ -345,12 +345,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
   var SHEET_FOOT = 'Prices are TCGplayer market prices.';
 
   // Positive means the visitor receives more value than they give.
-  function balance(take, bring, cash) {
+  function balance(take, bring, cash, requester = 'you') {
     if (take.nomkt || bring.nomkt) return { text: 'Balance unavailable · Missing market prices' };
     var gap = take.total - bring.total - cash;
     var amount = Math.abs(gap);
     var fair = amount <= EVEN_CENTS;
-    var text = fair ? 'Fair trade' : gap > 0 ? 'Favours you' : 'Favours Dalek';
+    var text = fair ? 'Fair trade' : gap > 0 ? 'Favours ' + requester : 'Favours Dalek';
     text += amount ? ' · ' + money(amount) + ' difference' : ' · Equal value';
     // Reserve the middle fifth for the fair range. Beyond it, scale by the larger offer.
     var scale = Math.max(1, take.total, bring.total + cash);
@@ -358,7 +358,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     return { text: text, position: 50 + Math.sign(gap) * offset };
   }
 
-  function balanceMeter(result) {
+  function balanceMeter(result, requester = 'You') {
     var meter = el('div', 'dct-balance');
     meter.appendChild(el('strong', null, result.text));
     if (result.position == null) return meter;
@@ -366,7 +366,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     track.setAttribute('aria-hidden', 'true');
     track.style.setProperty('--position', result.position + '%');
     var labels = el('div', 'dct-scale');
-    labels.append(el('span', null, 'Dalek'), el('span', null, 'Fair ±' + money(EVEN_CENTS)), el('span', null, 'You'));
+    labels.append(el('span', null, 'Dalek'), el('span', null, 'Fair ±' + money(EVEN_CENTS)), el('span', null, requester));
     meter.append(track, labels);
     return meter;
   }
@@ -661,6 +661,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       var dt = parseInt(root.getAttribute('data-timeout'), 10);
       if (dt > 0 && dt < 600000) limit = dt;
     }
+    var shared = location.hash.startsWith('#pick=');
     root.className = 'dct';
 
     // ---- static shell ----
@@ -818,7 +819,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     function buildList(need) {
       var picks = { take: {}, bring: {}, cash: 0 };
       var panes = {};
-      var hasNeed = need.length > 0;
+      var hasNeed = !shared && need.length > 0;
 
       var tabs = null, takeTab = null, needTab = null;
       if (hasNeed) {
@@ -835,7 +836,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         takeHost.setAttribute('role', 'tabpanel'); takeHost.setAttribute('aria-labelledby', 'dct-tab-take');
         needHost.setAttribute('role', 'tabpanel'); needHost.setAttribute('aria-labelledby', 'dct-tab-need');
       }
-      listWrap.appendChild(takeHost);
+      if (!shared) listWrap.appendChild(takeHost);
       if (hasNeed) listWrap.appendChild(needHost);
 
       var bar = el('div', 'dct-sel');
@@ -881,10 +882,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         picks.cash = valid ? Math.round(Number(value) * 100) : 0;
         refreshBar();
       };
-      bar.append(sum, offer, editor);
-      bar.appendChild(clearPicks); bar.appendChild(printBtn); bar.appendChild(dlBtn); bar.appendChild(note);
+      if (!shared) bar.append(sum, offer, editor, clearPicks);
+      bar.appendChild(printBtn); bar.appendChild(dlBtn); bar.appendChild(note);
       listWrap.appendChild(bar);
-      listWrap.appendChild(el('p', 'dct-fn', FOOTNOTE));
+      listWrap.appendChild(el('p', 'dct-fn', shared ? 'Card values use current TCGplayer market prices.' : FOOTNOTE));
 
       function setBtn(b, off) { b.setAttribute('aria-disabled', off ? 'true' : 'false'); }
       function isOff(b) { return b.getAttribute('aria-disabled') === 'true'; }
@@ -893,8 +894,56 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       function pickRows(kind) {
         return (kind === 'bring' ? need : cards).filter(function (c) { return picks[kind][c.code] > 0; })
           .sort(function (a, b) { return cmpText(a.code, b.code) || cmp(a.code, b.code); })
-          .map(function (c) { return { code: c.code, name: c.name, qty: picks[kind][c.code], market: c.market }; });
+          .map(function (c) { return { code: c.code, name: c.name, qty: picks[kind][c.code], market: c.market, rarity: c.rarity }; });
       }
+      function requestColumn(title, rows, total, cash) {
+        const column = el('div', 'request-side');
+        const heading = el('div', 'request-heading');
+        const caption = el('div');
+        caption.append(el('h3', null, title), el('span', null,
+          plural(total.picked, 'card', 'cards') + (cash ? ' + cash' : '')));
+        heading.append(caption, el('strong', null, total.nomkt ? 'Partial · ' + money(total.total + cash) : money(total.total + cash)));
+        column.append(heading);
+        if (cash) {
+          const line = el('div', 'request-cash');
+          line.append(el('span', null, 'Cash offered'), el('strong', null, money(cash)));
+          column.append(line);
+        }
+        if (!rows.length && !cash) column.append(el('div', 'request-empty', 'No ' + title.toLowerCase() + ' items'));
+        for (const row of rows) {
+          const item = el('div', 'request-item');
+          const art = el('div', 'request-art');
+          art.append(artImg(row.code, false), el('b', null, '×' + row.qty));
+          const detail = el('div', 'request-detail');
+          const code = el('div', 'request-code', row.code);
+          if (row.rarity) code.append(rarityPill(row.rarity));
+          detail.append(code, el('strong', null, row.name));
+          const value = el('div', 'request-value', row.market ? money(row.market * row.qty) : 'Unpriced');
+          if (row.qty > 1 && row.market) value.append(el('span', null, money(row.market) + ' each'));
+          item.append(art, detail, value);
+          column.append(item);
+        }
+        return column;
+      }
+
+      function renderRequest() {
+        const requested = pickRows('take'), offered = pickRows('bring');
+        const left = totals(requested), right = totals(offered);
+        const panel = el('div', 'request-panel');
+        const columns = el('div', 'request-columns');
+        columns.append(requestColumn('Requested', requested, left, 0),
+          requestColumn('Offered', offered, right, picks.cash));
+        panel.append(columns);
+        if (left.picked && (right.picked || picks.cash)) {
+          panel.append(balanceMeter(balance(left, right, picks.cash, 'requester'), 'Requester'));
+        }
+        listWrap.insertBefore(panel, bar);
+        if (!left.picked && !right.picked) {
+          setBtn(printBtn, true);
+          setBtn(dlBtn, true);
+        }
+      }
+
       function sideLine(label, t) {
         var s = label + ': ' + plural(t.picked, 'card', 'cards') + ' \u00b7 TCGplayer market ' + money(t.total);
         if (t.nomkt) s += ' \u00b7 ' + t.nomkt + ' without a market price';
@@ -1303,7 +1352,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         return { render: render, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
       }
 
-      panes.take = makePane('take', cards, takeHost);
+      if (!shared) panes.take = makePane('take', cards, takeHost);
       function showTab(which) {
         var n = which === 'need';
         if (n && !panes.bring) { panes.bring = makePane('bring', need, needHost); panes.bring.render(); } // built the first time it is opened
@@ -1375,6 +1424,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         if (map && hasNeed) showTab('take');
         panes.take.setDeck(map);
       }});
+      if (shared) return { render: renderRequest };
       return { render: function () { panes.take.render(); if (panes.bring) panes.bring.render(); refreshBar(); } };
     }
 

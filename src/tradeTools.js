@@ -7,7 +7,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
   const inventory = {take: cards, bring: need}
   const base = location.origin + location.pathname
   const encode = () => sides.map(side => Object.entries(picks[side]).map(([id,n]) => id+':'+n).join(',')).join('~') + (picks.cash ? '~'+picks.cash : '')
-  const shareUrl = () => base+'#pick='+encode()
+  const shareUrl = () => shared ? location.href : base+'#pick='+encode()
   const shared = location.hash.startsWith('#pick=')
   const header = el('div','pick-tools')
   listWrap.prepend(header)
@@ -60,7 +60,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
   }
   previous = encode()
   if (shared) {
-    const banner = el('div','pick-banner','Shared picks · Your personal list is separate. ')
+    const banner = el('div','pick-banner','Shared request')
     const back = el('a',null,'Return to my picks')
     back.href = base
     back.onclick = e=>{e.preventDefault();history.replaceState(null,"",base);location.reload()}
@@ -90,28 +90,12 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     catch(e) { if(e.name!=='AbortError') copy(shareUrl(),'Link copied instead.') }
   }))
   controls.push(button(actions,'Copy link',()=>copy(shareUrl(),'Pick list link copied.')))
-  controls.push(button(actions,'QR code',async()=>{
-    if(output.querySelector('img')) {output.replaceChildren();status.textContent="";return}
-    const url = shareUrl()
-    try {
-      const {default:qr} = await import('qrcode-generator')
-      const code = qr(0,'M')
-      code.addData(url)
-      code.make()
-      if(url!==shareUrl()) return
-      const img = el('img')
-      img.alt = 'Scan to open this pick list'
-      img.src = code.createDataURL(5,20)
-      output.replaceChildren(img)
-      status.textContent = 'Scan to open these picks. Tap QR code again to hide.'
-    } catch {status.textContent = 'QR unavailable for this list. Use Copy link.'}
-  }))
+  if (shared) return {update() {}}
 
   const review = el('details','pick-review')
   const summary = el('summary',null,'Review picks')
   const rows = el('div')
   review.append(summary,rows)
-  review.open = shared
   header.append(review)
   const deck = el('details','pick-deck')
   const title = el('summary',null,'Check a deck list')
@@ -218,8 +202,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
       status.textContent=''
       output.replaceChildren()
       summarize()
-      if(shared) history.replaceState(null,'',shareUrl())
-      else try {if(any) localStorage.setItem(storageKey,data);else localStorage.removeItem(storageKey)}
+      try {if(any) localStorage.setItem(storageKey,data);else localStorage.removeItem(storageKey)}
       catch {message.textContent='Picks could not be saved on this device.'}
     }
     controls.forEach(b=>b.disabled=!any)
