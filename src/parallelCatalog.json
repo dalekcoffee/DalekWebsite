@@ -282,6 +282,14 @@
       "market": 27597
     },
     {
+      "code": "SOUL-002",
+      "rarity": "SSS",
+      "name": "Soul",
+      "set": "SOUL",
+      "colour": null,
+      "market": null
+    },
+    {
       "code": "BP02-001OSR",
       "rarity": "OSR",
       "name": "Orserk – Thunderclap Roar",
@@ -592,6 +600,14 @@
       "set": "BP02",
       "colour": "Red",
       "market": 3100
+    },
+    {
+      "code": "SOUL-011",
+      "rarity": "SSS",
+      "name": "Soul",
+      "set": "SOUL",
+      "colour": null,
+      "market": 35861
     },
     {
       "code": "TD04-001TSP",

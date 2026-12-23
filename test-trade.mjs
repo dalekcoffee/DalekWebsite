@@ -1,5 +1,9 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {fairRange} from "./src/fairRange.js"
+for (const [value,limit] of [[999,50],[1000,100],[4999,100],[5000,200],[9999,200],[10000,300],[14999,300],[15000,400],[19999,400],[20000,500],[100000,500]]) {
+  assert.equal(fairRange(value),limit)
+}
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 const url=(process.env.TEST_BASE || 'http://localhost:3000/')+'trading/'
 const card=(code,count,rarity)=>({code,count,rarity,name:'Pal',market:120,set:code.split('-')[0]})
@@ -13,7 +17,9 @@ for(const width of [1366,375]){
    Object.defineProperty(navigator,'share',{value:async data=>window.shared=data.url})
  })
  await p.route('**/*',r=>r.request().url().startsWith(url.split('trading/')[0])?r.continue():
- r.request().url().includes('palcafe-card-list')?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{v:1,at:Date.now(),cards:[card('PR-007',1,'PR'),card('SOUL-030',1,'TD'),card('PR-007S',1,'PR'),card('BP01-030SR',1,'SR'),card('BP01-030',2,'C'),card('BP01-070',1,'C'),card('SS01-002SR',1,'SR')],need:[card('PR-023',1,'PR'),card('SOUL-002',1,'SSS'),{...card('PR-023S',1,'PR'),market:250},card('BP02-001SSP',1,'SSP')]}}):r.abort())
+ r.request().url().includes('palcafe-card-list')?r.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:{v:1,at:Date.now(),cards:[
+   card('SOUL-002',1,'SSS'),card('BP01-001SSP',1,'SSP'),card('BP01-002SP',1,'SP'),card('TD01-001TSP',1,'TSP'),
+   card('BP01-023SP',1,''),card('PR-007',1,'PR'),card('SOUL-030',1,'TD'),card('PR-007S',1,'PR'),card('BP01-030SR',1,'SR'),card('BP01-030',2,'C'),card('BP01-070',1,'C'),card('SS01-002SR',1,'SR')],need:[card('PR-023',1,'PR'),card('SOUL-002',1,'SSS'),{...card('PR-023S',1,'PR'),market:250},card('BP02-001SSP',1,'SSP')]}}):r.abort())
  const click=text=>p.getByText(text,{exact:true}).first().click()
  const review=p.locator('.pick-review')
  const tiles=()=>p.locator('#dct-p-take .dct-t').evaluateAll(ts=>ts.map(t=>t.dataset.code).sort())
@@ -22,7 +28,13 @@ for(const width of [1366,375]){
  const guide=p.locator('#dct-p-take .dct-guide')
  assert.match(await guide.innerText(),/Super Rare/)
  assert.equal(await guide.locator('.dct-r-SR').count(),1)
- assert.equal(await guide.locator('.dct-r-SSP').count(),0)
+ for(const code of ['SP','SSP','TSP','SSS']){
+   await guide.getByRole('button',{name:'Offer '+code+' cards'}).click()
+   assert.equal(await p.inputValue('#dct-p-need select[aria-label="Rarity"]'),code)
+   assert.ok(await p.locator('#dct-p-need .dct-t .dct-r-'+code).first().isVisible())
+   await p.click('#dct-p-need .dct-clr')
+   await p.click('#dct-tab-take')
+ }
  const bg=locator=>locator.first().evaluate(el=>getComputedStyle(el).backgroundColor)
  assert.equal(await bg(guide.locator('.dct-r-SR')),await bg(p.locator('.dct-t .dct-r-SR')))
  assert.notEqual(await bg(guide.locator('.dct-r-C')),await bg(guide.locator('.dct-r-SR')))
@@ -65,9 +77,9 @@ for(const width of [1366,375]){
  assert.equal(await p.inputValue('#dct-p-need select[aria-label="Sort"]'),'low')
  const catalog=await p.locator('#dc-trade').evaluate(n=>JSON.parse(n.dataset.parallels).cards)
  const wanted=p.locator('#dct-p-need')
- assert.ok(catalog.length>=81)
+ assert.ok(catalog.length>=83)
  assert.equal(await wanted.locator('.dct-cr [role=status]').innerText(),(catalog.length+1)+' of '+(catalog.length+1)+' cards')
- for(const code of ['OSR','SP','SSP','TSP']){
+ for(const code of ['OSR','SP','SSP','TSP','SSS']){
    await wanted.locator('.dct-guide .dct-r-'+code).click()
    const count=catalog.filter(c=>c.rarity===code).length
    assert.equal(await wanted.locator('.dct-cr [role=status]').innerText(),count+' of '+(catalog.length+1)+' cards')
@@ -114,13 +126,14 @@ for(const width of [1366,375]){
  await click('Review picks')
  assert.match(await review.innerText(),/Bring · 1 × BP02/)
  await click('Clear picks')
- await p.goto(link+',BP02-002:1')
+ await p.goto(link.replace('~',',BP01-002SP:1~')+',BP02-002:1')
  await p.waitForSelector('.pick-banner')
  assert.equal(await p.locator('.request-side').count(),2)
  assert.equal(await p.locator('.request-side').first().locator('.request-item').count(),2)
  assert.match(await p.locator('.request-side').last().innerText(),/BP02-001SSP/)
  assert.equal(await p.locator('.pick-deck,.dct-tabs,.dct-g,.dct-cash,.trade-intro').count(),0)
  assert.equal(await p.evaluate(()=>document.body.scrollWidth),width)
+ assert.ok((await p.innerText('.pick-tools')).includes('BP01-002SP (0 of 1)'))
  assert.match(await p.innerText('.pick-tools'),/BP02-002 \(0 of 1\)/)
  await p.goto(link+'~240')
  await p.waitForSelector('.request-cash')

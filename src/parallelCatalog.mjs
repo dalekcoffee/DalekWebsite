@@ -1,4 +1,4 @@
-const wanted = new Set(['OSR','SP','SSP','TSP'])
+const wanted = new Set(['OSR','SP','SSP','TSP','SSS'])
 
 // Palify's card API lists variants under each base card. Prices are per printing.
 export function catalog(cards, html) {

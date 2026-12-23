@@ -1,3 +1,4 @@
+import { fairRange } from "./fairRange.js"
 import { tradeTools } from "./tradeTools.js"
 /*! Midnight Café copy of https://dalekcoffee.github.io/cafecarrdsite/Trade/embed.js
  * The list address is read from data-src on the mount div (fallback: data-src on the script tag); it is never
@@ -19,7 +20,7 @@ import { tradeTools } from "./tradeTools.js"
   var PAGE = 24;
   var MAX_CARDS = 5000;
   var BRING_MAX = 4;
-  var EVEN_CENTS = 50;
+  var OFFER_ONLY = ['SP', 'SSP', 'TSP', 'SSS'];
   var TIMEOUT = 10000;
   var RETRY = [15, 30, 60, 120, 300];
   var GIVE_UP = 30 * 60 * 1000;
@@ -45,7 +46,7 @@ import { tradeTools } from "./tradeTools.js"
     ['copies', 'Copies on hand']
   ];
   var SORTS_NEED = SORTS.filter(function (x) { return x[0] !== 'copies'; });
-  var NEED_LINE = 'I’m always looking for OSR, SP, SSP and TSP cards, even if I already have them.';
+  var NEED_LINE = 'I’m always looking for OSR, SP, SSP, TSP and SSS cards, even if I already have them.';
   var NO_PRICE = 'No TCGplayer market price';
   var FOOTNOTE = 'Prices are TCGplayer market prices, used as trade values. Store prices on other sites include platform fees and shipping.';
 
@@ -349,13 +350,14 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     if (take.nomkt || bring.nomkt) return { text: 'Balance unavailable · Missing market prices' };
     var gap = take.total - bring.total - cash;
     var amount = Math.abs(gap);
-    var fair = amount <= EVEN_CENTS;
+    var limit = fairRange(take.total);
+    var fair = amount <= limit;
     var text = fair ? 'Fair trade' : gap > 0 ? 'Favours ' + requester : 'Favours Dalek';
     text += amount ? ' · ' + money(amount) + ' difference' : ' · Equal value';
     // Reserve the middle fifth for the fair range. Beyond it, scale by the larger offer.
     var scale = Math.max(1, take.total, bring.total + cash);
-    var offset = fair ? 10 * amount / EVEN_CENTS : 12 + 36 * (amount - EVEN_CENTS) / scale;
-    return { text: text, position: 50 - Math.sign(gap) * offset };
+    var offset = fair ? 10 * amount / limit : 12 + 36 * (amount - limit) / scale;
+    return { text: text, limit: limit, position: 50 - Math.sign(gap) * offset };
   }
 
   function balanceMeter(result, requester = 'You') {
@@ -366,7 +368,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     track.setAttribute('aria-hidden', 'true');
     track.style.setProperty('--position', result.position + '%');
     var labels = el('div', 'dct-scale');
-    labels.append(el('span', null, requester), el('span', null, 'Fair ±' + money(EVEN_CENTS)), el('span', null, 'Dalek'));
+    labels.append(el('span', null, requester), el('span', null, 'Fair ±' + money(result.limit)), el('span', null, 'Dalek'));
     meter.append(track, labels);
     return meter;
   }
@@ -734,7 +736,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
 
     function showMissingCard(card) {
       // Full-art promos share the PR rarity with regular promos.
-      return !/^(PR|SOUL)-/.test(card.code) || /^PR-\d+S$/.test(card.code);
+      return card.rarity === 'SSS' || !/^(PR|SOUL)-/.test(card.code) || /^PR-\d+S$/.test(card.code);
     }
 
     function accept(data) {
@@ -750,11 +752,16 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         else if (!existing.market && card.market) existing.market = card.market;
       }
       clean(data, 'need').forEach(include);
-      list.filter(function (card) { return ['OSR','SP','SSP','TSP'].includes(card.rarity); }).forEach(include);
+      list.filter(function (card) { return ['OSR','SP','SSP','TSP','SSS'].includes(card.rarity); }).forEach(include);
       clean(parallels, 'cards').forEach(include);
       var needList = Array.from(wanted.values());
       if (data.cards.length && !list.length) return false;
       if (!list.length && !(data.at > 0)) return false;
+      // Sale-only printings can still be offered by visitors. Check codes as well
+      // in case the inventory feed omits the rarity.
+      list = list.filter(function (card) {
+        return !OFFER_ONLY.includes(card.rarity) && !/\d(?:SSS|SSP|SP|TSP)$/.test(card.code);
+      });
       stopTimers();
       state = 'ok'; waiting = false;
       out.className = 'dct-out dct-hide';
@@ -1184,7 +1191,23 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           render();
         });
         var buttons = guide.querySelectorAll('button');
-        if (buttons.length) host.insertBefore(guide, tb);
+        if (!bring && hasNeed) {
+          var offers = el('span', 'dct-guide-entry', 'Offer only');
+          OFFER_ONLY.forEach(function (code) {
+            if (!need.some(function (card) { return card.rarity === code; })) return;
+            var shortcut = el('button');
+            shortcut.type = 'button';
+            shortcut.appendChild(rarityPill(code));
+            shortcut.setAttribute('aria-label', 'Offer ' + code + ' cards');
+            shortcut.addEventListener('click', function () {
+              showTab('need');
+              panes.bring.showRarity(code);
+            });
+            offers.appendChild(shortcut);
+          });
+          if (offers.childElementCount) guide.appendChild(offers);
+        }
+        if (guide.querySelector('button')) host.insertBefore(guide, tb);
         var summary = el('option');
         summary.disabled = true;
         summary.value = 'multiple';
@@ -1362,7 +1385,14 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           deck = map;
           render();
         }
-        return { render: render, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
+        function showRarity(code) {
+          q.value = setSel.value = colourSel.value = '';
+          selected.clear();
+          selected.add(code);
+          render();
+          guide.querySelector('button[value="' + code + '"]').focus();
+        }
+        return { render: render, showRarity: showRarity, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
       }
 
       if (!shared) panes.take = makePane('take', cards, takeHost);
