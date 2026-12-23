@@ -53,7 +53,7 @@
 .request-value span{display:block;font-weight:400}
 .request-cash{margin:14px 18px;border:1px dashed #537760;border-radius:8px;font-size:16px;padding:12px}
 .request-empty{text-align:center;padding:32px 12px}
-.request-panel .dct-balance{margin:18px auto 0}
+.request-panel .dct-balance{margin:0 auto 18px}
 @media(max-width:1000px){
  .request-item{grid-template-columns:68px minmax(0,1fr);gap:6px 12px;margin:0 12px}
  .request-art{grid-row:span 2}

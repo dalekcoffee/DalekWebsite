@@ -355,7 +355,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     // Reserve the middle fifth for the fair range. Beyond it, scale by the larger offer.
     var scale = Math.max(1, take.total, bring.total + cash);
     var offset = fair ? 10 * amount / EVEN_CENTS : 12 + 36 * (amount - EVEN_CENTS) / scale;
-    return { text: text, position: 50 + Math.sign(gap) * offset };
+    return { text: text, position: 50 - Math.sign(gap) * offset };
   }
 
   function balanceMeter(result, requester = 'You') {
@@ -366,7 +366,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     track.setAttribute('aria-hidden', 'true');
     track.style.setProperty('--position', result.position + '%');
     var labels = el('div', 'dct-scale');
-    labels.append(el('span', null, 'Dalek'), el('span', null, 'Fair ±' + money(EVEN_CENTS)), el('span', null, requester));
+    labels.append(el('span', null, requester), el('span', null, 'Fair ±' + money(EVEN_CENTS)), el('span', null, 'Dalek'));
     meter.append(track, labels);
     return meter;
   }
@@ -948,7 +948,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           requestColumn('Offered', offered, right, picks.cash));
         panel.append(columns);
         if (left.picked && (right.picked || picks.cash)) {
-          panel.append(balanceMeter(balance(left, right, picks.cash, 'requester'), 'Requester'));
+          panel.prepend(balanceMeter(balance(left, right, picks.cash, 'requester'), 'Requester'));
         }
         listWrap.insertBefore(panel, bar);
         if (!left.picked && !right.picked) {
