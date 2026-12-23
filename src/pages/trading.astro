@@ -7,14 +7,32 @@ const parallels = await loadCatalog(snapshot)
 <Layout title="Trading">
   <small>☾　Palworld TCG</small>
   <h1>Trading</h1>
-  <p class="trade-intro">Pick what you’d like from <strong>Cards I Have Available</strong>. If you have anything from <strong>Cards I Am Looking For</strong>, add it to your side of the trade. You can also offer cash.</p>
-  <p class="trade-intro">Use <strong>Copy link</strong> or <strong>Download pick sheet (PNG)</strong> below the cards. Send me the link or image on the <strong><u>Palworld DFW Discord server</u></strong> so we can pick a local event and meet there to trade. (Ask for an invite at locals!)</p>
+  <details class="trade-help" open>
+    <summary>How to trade</summary>
+    <p class="trade-intro">Pick what you’d like from <strong>Cards I Have Available</strong>. If you have anything from <strong>Cards I Am Looking For</strong>, add it to your side of the trade. You can also offer cash.</p>
+    <p class="trade-intro">Use <strong>Copy link</strong> or <strong>Download pick sheet (PNG)</strong> below the cards. Send me the link or image on the <strong><u>Palworld DFW Discord server</u></strong> so we can pick a local event and meet there to trade. (Ask for an invite at locals!)</p>
+  </details>
   <div id="dc-trade" data-parallels={JSON.stringify(parallels)} data-src="https://n8n.bakalabs.dev/webhook/palcafe-card-list" data-title="Trade pick list"></div>
   <script is:inline>
+    const tradeHelp = document.querySelector('.trade-help')
     if (location.hash.startsWith('#pick=')) {
       document.querySelector('main h1').textContent = 'Trade request'
-      document.querySelectorAll('.trade-intro').forEach(node => node.remove())
+      tradeHelp.remove()
+    } else {
+      const phone = matchMedia('(max-width: 640px)')
+      tradeHelp.open = !phone.matches
+      phone.addEventListener('change', () => { tradeHelp.open = !phone.matches })
     }
   </script>
   <script>import "../Trade.js"</script>
 </Layout>
+
+<style>
+  .trade-help summary { display: none }
+  @media (max-width:640px) {
+    h1 { margin: 4px 0 8px }
+    .trade-help summary { display: list-item; color:var(--gold); font-size:14px; font-weight:600; cursor:pointer; padding:11px 0 }
+    .trade-help p { font-size:15px; margin:0 0 12px }
+    #dc-trade { margin-top:8px }
+  }
+</style>

@@ -232,14 +232,15 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       button.appendChild(rarityPill(code));
       button.addEventListener('click', function () { toggle(code); });
       if (RARITY_NAMES[code]) {
-        button.append(RARITY_NAMES[code]);
+        button.setAttribute('aria-label', code + ' ' + RARITY_NAMES[code]);
+        button.append(el('span', 'dct-rarity-name', RARITY_NAMES[code]));
         guide.appendChild(button);
       } else {
         parallels.appendChild(button);
       }
     });
     if (parallels.childElementCount) {
-      parallels.append('Parallel chase cards');
+      parallels.append(el('span', 'dct-rarity-name', 'Parallel chase cards'));
       guide.appendChild(parallels);
     }
     return guide;
@@ -858,6 +859,18 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (!shared) listWrap.appendChild(takeHost);
       if (hasNeed) listWrap.appendChild(needHost);
 
+      var dock = el('div', 'dct-dock');
+      var takeValue = el('strong'), giveValue = el('strong');
+      var reviewButton = el('button');
+      reviewButton.type = 'button';
+      if (!shared) {
+        var takeLabel = el('span', null, 'You take');
+        var giveLabel = el('span', null, 'You give');
+        takeLabel.append(takeValue);
+        giveLabel.append(giveValue);
+        dock.append(takeLabel, giveLabel, reviewButton);
+        listWrap.append(dock);
+      }
       var bar = el('div', 'dct-sel');
       var sum = el('div', 'dct-sum', ''); sum.setAttribute('role', 'status');
       var clearPicks = el('button', null, 'Clear picks'); clearPicks.type = 'button';
@@ -989,6 +1002,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           field.removeAttribute('aria-invalid');
           error.textContent = '';
         }
+        dock.hidden = !any;
+        takeValue.textContent = takeT.nomkt ? 'Unpriced' : money(takeT.total);
+        giveValue.textContent = bringT.nomkt ? 'Unpriced' : money(bringT.total + picks.cash);
+        reviewButton.textContent = 'Review (' + any + ')';
         exact.disabled = !priced;
         offer.disabled = !takeT.picked;
         offer.hidden = editing;
@@ -1159,14 +1176,24 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
 
         if (bring) host.appendChild(el('p', 'dct-nl', NEED_LINE));
         var tb = el('div', 'dct-tb');
-        var q = el('input', 'dct-q'); q.type = 'search'; q.placeholder = 'Search name or card number';
+        var q = el('input', 'dct-q'); q.type = 'search'; q.placeholder = 'Name or number';
         q.setAttribute('aria-label', 'Search name or card number'); q.autocomplete = 'off';
         var setSel = sel('Set', 'All sets'), raritySel = sel('Rarity', 'All rarities'), colourSel = sel('Colour', 'All colours');
         var sortSel = el('select'); sortSel.setAttribute('aria-label', 'Sort');
         (bring ? SORTS_NEED : SORTS).forEach(function (x) { opt(sortSel, x[0], x[1]); });
         sortSel.value = bring ? 'low' : 'rarity';
-        tb.appendChild(q); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel); tb.appendChild(sortSel);
-        host.appendChild(tb);
+        var filters = el('button', 'dct-filters', 'Filters');
+        filters.type = 'button';
+        filters.setAttribute('aria-expanded', 'false');
+        filters.addEventListener('click', function () {
+          var expanded = tb.classList.toggle('dct-expanded');
+          filters.setAttribute('aria-expanded', String(expanded));
+          guide.classList.toggle('dct-expanded', expanded);
+        });
+        tb.append(q, filters); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel); tb.appendChild(sortSel);
+        var controls = el('div', 'dct-controls');
+        controls.append(tb);
+        host.append(controls);
 
         var cr = el('div', 'dct-cr');
         var count = el('span', null, ''); count.setAttribute('role', 'status');
@@ -1191,7 +1218,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           render();
         });
         var buttons = guide.querySelectorAll('button');
-        if (buttons.length) host.insertBefore(guide, tb);
+        if (buttons.length) controls.prepend(guide);
+        q.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') q.blur();
+        });
         var summary = el('option');
         summary.disabled = true;
         summary.value = 'multiple';
@@ -1338,6 +1368,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           var tokens = text.split(/\s+/).filter(Boolean).map(function (t) { return norm(t) || t; });
           syncRarities();
           var se = setSel.value, ra = selected.size, co = colourSel.value;
+          var active = Number(!!se) + ra + Number(!!co);
+          filters.textContent = active ? 'Filters (' + active + ')' : 'Filters';
           var list = items.filter(function (c) {
             if (deck && !deck.has(c.code)) return false;
             if (se && c.set !== se) return false;
@@ -1445,6 +1477,32 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         panes.take.setDeck(map);
       }});
       if (shared) return { render: renderRequest };
+      // Keep the same review and controls when a phone rotates or changes width.
+      const mobile = matchMedia('(max-width: 640px)');
+      const review = listWrap.querySelector('.pick-review');
+      const deckTools = listWrap.querySelector('.pick-deck');
+      const back = el('button', 'dct-back', 'Back to cards ↑');
+      back.type = 'button';
+      back.onclick = function () {
+        const target = tabs || takeHost;
+        target.scrollIntoView({block:'start'});
+        (target.querySelector('[aria-selected=true]') || takeHost.querySelector('input')).focus({preventScroll:true});
+      };
+      reviewButton.onclick = function () {
+        review.open = true;
+        review.querySelector('summary').focus({preventScroll:true});
+        review.scrollIntoView({block:'start'});
+      };
+      function placeReview() {
+        if (mobile.matches) {
+          bar.prepend(review, back);
+        } else {
+          back.remove();
+          deckTools.before(review);
+        }
+      }
+      placeReview();
+      mobile.addEventListener('change', placeReview);
       return { render: function () { panes.take.render(); if (panes.bring) panes.bring.render(); refreshBar(); } };
     }
 
