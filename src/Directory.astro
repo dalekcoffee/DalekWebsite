@@ -15,7 +15,7 @@ const work=[
 ---
 {Astro.props.page==='links'?<>
 <p>Want to say hi? I’m a fan of small groups, quiet coffee and the occasional meow.</p>
-{[['Come hang out',[2,1,8,0]],['Around the web',[11,6,9,7,12,13,14,10]],['On the side',[3,4,5,15]]].map(([label,ids],g)=><section>
+{[['Come hang out',[2,1,8,0]],['Around the web',[11,6,9,7,12,13,14,10]],['On the side',[3,4,15]]].map(([label,ids],g)=><section>
 <h2>{label}</h2><div class:list={['directory','group'+g]}>
 {ids.map(i=><a class="destination" data-network={links[i].name} style={'--ink:'+colors[i]} href={links[i].url}>
 {i===0 ? <Fediverse/> : i===5 ? <Palify/> :

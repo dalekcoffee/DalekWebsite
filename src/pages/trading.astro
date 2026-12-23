@@ -1,17 +1,11 @@
 ---
 import Layout from '../Layout.astro'
-import links from '../Social.json'
-const collection=links.find(link=>link.name==='Palify Collection')
 ---
 <Layout title="Trading">
   <small>☾　Palworld TCG</small>
   <h1>Trading</h1>
   <p>I put this list together for folks I meet at locals. Whether you’re building a deck or finishing a master set, pick the cards you need from <strong>Cards I Have Available</strong> and show me your pick sheet next time we meet.</p>
   <p>I’d love to trade if you have anything under <strong>Cards I Am Missing</strong>. If you’d rather buy cards outright, that’s fine too. Whatever helps!</p>
-  {collection && <a class="collection" href={collection.url}>Browse my Palify collection</a>}
   <div id="dc-trade" data-src="https://n8n.bakalabs.dev/webhook/palcafe-card-list" data-title="Trade pick list"></div>
   <script>import "../Trade.js"</script>
 </Layout>
-<style>
-  .collection{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
-</style>
