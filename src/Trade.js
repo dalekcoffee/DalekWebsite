@@ -38,16 +38,19 @@ import { tradeTools } from "./tradeTools.js"
   };
   var RARITIES = ['TD', 'S', 'C', 'U', 'R', 'TDR', 'PR', 'RR', 'TSR', 'OSR', 'SR', 'SP', 'SSP', 'TSP', 'SSS'];
   var TIER = { TD: 0, S: 0, C: 1, U: 2, R: 3, TDR: 3, PR: 4, RR: 5, TSR: 6, OSR: 6, SR: 7, SP: 8, SSP: 9, TSP: 10, SSS: 11 };
-  var SORTS = [
+  var SORTS_NEED = [
     ['rarity-low', 'Rarity (lowest first)'],
     ['rarity', 'Rarity (highest first)'],
     ['code', 'Card number'],
     ['name', 'Name A to Z'],
     ['high', 'TCGplayer market: high to low'],
-    ['low', 'TCGplayer market: low to high'],
-    ['copies', 'Copies on hand']
+    ['low', 'TCGplayer market: low to high']
   ];
-  var SORTS_NEED = SORTS.filter(function (x) { return x[0] !== 'copies'; });
+  var SORTS = SORTS_NEED.concat([
+    ['condition-best', 'Condition (best first)'],
+    ['condition-worst', 'Condition (worst first)'],
+    ['copies', 'Copies on hand']
+  ]);
   var NEED_LINE = 'I’m always looking for OSR, SP, SSP, TSP and SSS cards, even if I already have them.';
   var NO_PRICE = 'No TCGplayer market price';
   var FOOTNOTE = 'Prices are TCGplayer market prices, used as trade values. Store prices on other sites include platform fees and shipping.';
@@ -321,6 +324,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
   }
   function rarityRank(r) { return !r ? -2 : Object.prototype.hasOwnProperty.call(TIER, r) ? TIER[r] : -1; }
 
+  function compareCondition(a, b) { return GRADES.indexOf(a.condition) - GRADES.indexOf(b.condition); }
   function stockText(c) { return 'On hand: ' + (c.count ?? 'unknown'); }
   function accessibleName(c) { return c.condition ? c.name + ', ' + CONDITIONS[c.condition] : c.name; }
   function conditionLabel(c) {
@@ -774,7 +778,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       if (typeof data.at !== 'number' || !(data.at >= 0)) return false;
       var list = clean(data, 'cards').concat(clean(data, 'played'));
       // Stable sorts below keep the best condition first within a printing or rarity.
-      list.sort(function (a, b) { return GRADES.indexOf(a.condition) - GRADES.indexOf(b.condition); });
+      list.sort(compareCondition);
       // Keep the live feed's values and add owned parallels once per printing.
       var wanted = new Map();
       function include(card) {
@@ -1237,7 +1241,9 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var setSel = sel('Set', 'All sets'), raritySel = sel('Rarity', 'All rarities'), colourSel = sel('Colour', 'All colours');
         var conditionSel = sel('Condition', 'All conditions');
         if (!bring) GRADES.forEach(function (grade) {
-          if (items.some(c => c.condition === grade)) opt(conditionSel, grade, grade + ' · ' + CONDITIONS[grade]);
+          var option = new Option(grade + ' · ' + CONDITIONS[grade], grade);
+          option.disabled = !items.some(c => c.condition === grade);
+          conditionSel.add(option);
         });
         var sortSel = el('select'); sortSel.setAttribute('aria-label', 'Sort');
         (bring ? SORTS_NEED : SORTS).forEach(function (x) { opt(sortSel, x[0], x[1]); });
@@ -1251,7 +1257,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           guide.classList.toggle('dct-expanded', expanded);
         });
         tb.append(q, filters); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel);
-        if (conditionSel.options.length > 2) {
+        if (!bring) {
           tb.classList.add('dct-has-conditions');
           tb.appendChild(conditionSel);
         }
@@ -1425,6 +1431,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
             }
             else if (mode === 'high') r = mk(a, b, -1);
             else if (mode === 'low') r = mk(a, b, 1);
+            else if (mode === 'condition-best') r = compareCondition(a, b);
+            else if (mode === 'condition-worst') r = compareCondition(b, a);
             else if (mode === 'copies') r = b.count - a.count;
             return r || cmpText(a.code, b.code) || cmp(a.code, b.code);
           };
