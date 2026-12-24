@@ -752,7 +752,11 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         if (!existing) wanted.set(card.code, card);
         else if (!existing.market && card.market) existing.market = card.market;
       }
-      clean(data, 'need').forEach(include);
+      // Only the live missing list establishes master-set membership.
+      clean(data, 'need').forEach(function (card) {
+        card.masterNeeded = true;
+        include(card);
+      });
       list.filter(function (card) { return ['OSR','SP','SSP','TSP','SSS'].includes(card.rarity); }).forEach(include);
       clean(parallels, 'cards').forEach(include);
       var needList = Array.from(wanted.values());
@@ -1072,7 +1076,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           nm.textContent = c.name;
           setL.textContent = c.set ? 'Set: ' + c.set : ''; setL.className = c.set ? 'dct-zl' : 'dct-hide';
           colL.textContent = c.colour ? 'Colour: ' + c.colour : ''; colL.className = c.colour ? 'dct-zl' : 'dct-hide';
-          ohL.textContent = bring ? 'Cards I still need' : 'On hand: ' + c.count;
+          ohL.textContent = bring ? (c.masterNeeded ? 'Needed for my master sets' : 'Always looking for this card') : 'On hand: ' + c.count;
           prL.textContent = priceText(c);
           pos.textContent = (idx + 1) + ' of ' + list.length;
           qty();
@@ -1174,7 +1178,20 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         }
         function opt(n, value, label) { var o = el('option', null, label); o.value = value; n.appendChild(o); }
 
-        if (bring) host.appendChild(el('p', 'dct-nl', NEED_LINE));
+        var masterOnly = false;
+        if (bring) {
+          var scope = el('div', 'dct-scope');
+          scope.setAttribute('role', 'group');
+          scope.setAttribute('aria-label', 'Filter by collection needs');
+          var allCards = el('button', null, 'All');
+          var missingCards = el('button', null, 'Needed for my master sets');
+          allCards.type = missingCards.type = 'button';
+          allCards.onclick = function () { masterOnly = false; render(); };
+          missingCards.onclick = function () { masterOnly = true; render(); };
+          scope.append(allCards, missingCards);
+          var note = el('p', 'dct-nl', NEED_LINE);
+          host.append(scope, note);
+        }
         var tb = el('div', 'dct-tb');
         var q = el('input', 'dct-q'); q.type = 'search'; q.placeholder = 'Name or number';
         q.setAttribute('aria-label', 'Search name or card number'); q.autocomplete = 'off';
@@ -1366,11 +1383,17 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           var text = q.value.trim().toLowerCase();
           var ntext = norm(text);
           var tokens = text.split(/\s+/).filter(Boolean).map(function (t) { return norm(t) || t; });
+          if (bring) {
+            allCards.setAttribute('aria-pressed', String(!masterOnly));
+            missingCards.setAttribute('aria-pressed', String(masterOnly));
+            note.textContent = masterOnly ? 'Only cards missing from my master sets.' : NEED_LINE;
+          }
           syncRarities();
           var se = setSel.value, ra = selected.size, co = colourSel.value;
           var active = Number(!!se) + ra + Number(!!co);
           filters.textContent = active ? 'Filters (' + active + ')' : 'Filters';
           var list = items.filter(function (c) {
+            if (masterOnly && !c.masterNeeded) return false;
             if (deck && !deck.has(c.code)) return false;
             if (se && c.set !== se) return false;
             if (ra && !selected.has(c.rarity)) return false;
@@ -1379,7 +1402,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           });
           list.sort(sorter(sortSel.value));
           count.textContent = list.length + ' of ' + items.length + ' cards';
-          clear.className = 'dct-clr' + (deck || text || se || ra || co ? '' : ' dct-hide');
+          clear.className = 'dct-clr' + (masterOnly || deck || text || se || ra || co ? '' : ' dct-hide');
           while (grid.firstChild) grid.removeChild(grid.firstChild);
           current = list; shown = 0; box.scrollTop = 0;
           fill();
@@ -1391,6 +1414,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         q.addEventListener('input', render);
         [setSel, colourSel, sortSel].forEach(function (n) { n.addEventListener('change', render); });
         clear.addEventListener('click', function () {
+          masterOnly = false;
           q.value = ''; setSel.value = ''; selected.clear(); colourSel.value = '';
           if (deck) { deck = null; tools.clearDeck(); }
           render();
