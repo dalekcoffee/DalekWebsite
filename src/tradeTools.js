@@ -3,7 +3,7 @@ import './tradeTools.css'
 const storageKey = 'dalek.trade.v1'
 const sides = ['take', 'bring']
 
-export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh, filterDeck}) {
+export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, condition, refresh, filterDeck}) {
   const inventory = {take: cards, bring: need}
   const base = location.origin + location.pathname
   const encode = () => sides.map(side => Object.entries(picks[side]).map(([id,n]) => id+':'+n).join(',')).join('~') + (picks.cash ? '~'+picks.cash : '')
@@ -38,15 +38,15 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     }
     sides.forEach((side,i) => {
       if (!parts[i]) return
-      const byCode = new Map(inventory[side].map(c=>[c.code,c]))
+      const byId = new Map(inventory[side].map(c=>[c.id,c]))
       for (const item of parts[i].split(',')) {
-        const match = /^([A-Z0-9-]{3,31}):([1-9]\d{0,2})$/.exec(item)
+        const match = /^([A-Z0-9-]{3,31}(?:\.(?:LP|MP|HP|DMG))?):([1-9]\d{0,2})$/.exec(item)
         if (!match) throw Error()
-        const [,code,n] = match
-        const card = byCode.get(code)
-        const amount = card ? Math.min(+n,side==='take'?card.count:BRING_MAX) : 0
-        if (amount) picks[side][code] = amount
-        if (amount < +n) errors.push(code+' ('+amount+' of '+n+')')
+        const [,id,n] = match
+        const card = byId.get(id)
+        const amount = card ? Math.min(+n,side==='take'?(card.count ?? 0):BRING_MAX) : 0
+        if (amount) picks[side][id] = amount
+        if (amount < +n) errors.push(id.replace('.', ' · ')+' ('+amount+' of '+n+')')
       }
     })
     if (errors.length) message.textContent = 'Inventory changed. Check these quantities — '+errors.join(', ')
@@ -109,7 +109,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
   mode.setAttribute('aria-label','Matching mode')
   mode.add(new Option('Deck builder · lowest rarity first','deck'))
   mode.add(new Option('Collector · exact codes only','exact'))
-  deck.append(el('p',null,'Paste a deck list in the Palify format. The cards below then show only what your deck needs. Deck builder mode accepts any rarity of the same card.'),input,mode)
+  deck.append(el('p',null,'Paste a deck list in the Palify format. The cards below then show only what your deck needs. Deck builder mode accepts any rarity of the same card. Use the condition filter to limit which copies are added.'),input,mode)
   const results = el('div','pick-results')
   results.setAttribute('aria-live','polite')
   deck.append(results)
@@ -120,18 +120,18 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     const m = /^([A-Z][A-Z0-9]*-\d+)([A-Z]+)$/.exec(code)
     return m && RARITIES.includes(m[2]) ? m[1] : code
   }
-  const familyKey = exact => exact ? code=>code : family
+  const familyKey = exact => code => exact ? normalise(code) : family(normalise(code))
   const normalise = code => code.toUpperCase().replace(/^E(?=(?:BP|TD|SS|SOUL)\d*-)/,'')
   function parseLine(line) {
     const listed = /^(.*)\[\s*([A-Z][A-Z0-9]*-\d+[A-Z]*)\s*\]\s*$/i.exec(line)
     if(listed) {
       const quantity = /^\s*(\d+)(?:\s*[x×]|\s)/i.exec(listed[1])
       const qty = quantity ? +quantity[1] : 1
-      return qty>0 && qty<1000 ? {code:normalise(listed[2]),qty} : null
+      return qty>0 && qty<1000 ? {code:listed[2],qty} : null
     }
     const match = /^\s*(?:(\d{1,3})\s*[x×]?\s+)?([A-Z][A-Z0-9]*-\d+[A-Z]*)(?:\s+[x×]?(\d{1,3}))?\s*$/i.exec(line)
     if(!match || (match[1] && match[3]) || +(match[1]||match[3]||1)<1) return null
-    return {code:normalise(match[2]),qty:Number(match[1]||match[3]||1)}
+    return {code:match[2],qty:Number(match[1]||match[3]||1)}
   }
   function read() {
     const exact = mode.value==='exact'
@@ -166,18 +166,19 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     const key = familyKey(exact)
     if(skipped.length) results.append(el('p',null,'Couldn’t read — '+skipped.join(', ')))
     if(!wanted.size) {results.append(el('p',null,'Try a line like 4x Chillet – Dragon Whisperer [BP01-025].'));return}
+    const grade = condition()
     let total=0,found=0
     const missing=[], additions=new Map()
     for(const [code,qty] of wanted) {
       total+=qty
       let left=qty
       const rank = c=>rarityRank(c.rarity)<0 ? 99 : rarityRank(c.rarity)
-      const options=cards.filter(c=>key(c.code)===code).sort((a,b)=>rank(a)-rank(b))
+      const options=cards.filter(c=>key(c.code)===code && (!grade || grade===c.condition) && c.count!=null).sort((a,b)=>rank(a)-rank(b))
       for(const existing of [true,false]) for(const c of options) {
-        const picked=picks.take[c.code]||0
+        const picked=picks.take[c.id]||0
         const n=Math.min(left,existing?picked:c.count-picked)
         if(!n) continue
-        if(!existing) additions.set(c.code,n)
+        if(!existing) additions.set(c.id,n)
         left-=n
       }
       found+=qty-left
@@ -185,7 +186,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     }
     results.prepend(el('strong',null,(name?name+' · ':'')+found+' of '+total+' cards available'))
     if(additions.size) button(results,'Add available cards',()=>{
-      for(const [code,n] of additions) picks.take[code]=(picks.take[code]||0)+n
+      for(const [id,n] of additions) picks.take[id]=(picks.take[id]||0)+n
       refresh()
       review.open=true
     })
@@ -195,7 +196,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
       catch {const box=el('textarea');box.value=text;results.append(box);box.select()}
     })
   }
-  return {clearDeck, update(any) {
+  return {clearDeck, summarize, update(any) {
     const data=encode()
     if(data!==previous) {
       previous=data
@@ -210,7 +211,7 @@ export function tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarity
     rows.replaceChildren()
     if (picks.cash) rows.append(el('div',null,'Cash offered · $'+(picks.cash/100).toFixed(2)))
     for(const side of sides) for(const r of pickRows(side)) {
-      rows.append(el('div',null,(side==='take'?'Take':'Bring')+' · '+r.qty+' × '+r.code+' · '+r.name))
+      rows.append(el('div',null,(side==='take'?'Take':'Bring')+' · '+r.qty+' × '+r.label+' · '+r.name))
     }
   }}
 }

@@ -1,0 +1,91 @@
+<!-- Render with the page so the grid has space before the trade script starts. -->
+<div id="trade-loading">
+  <div class="heading">
+    <span>Palworld card trades</span>
+    <span role="status">Loading cards…</span>
+  </div>
+  <div aria-hidden="true">
+    <div class="tabs"><i></i><i></i></div>
+    <div class="controls">
+      <div class="guide"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="search"><i></i></div>
+      <div class="filters">{Array.from({length: 8}, () => <i></i>)}</div>
+      <i class="count"></i>
+    </div>
+    <div class="skeleton-grid">
+      {Array.from({length: 18}, () => (
+        <div class="card">
+          <div class="art"><span>☾</span></div>
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      ))}
+    </div>
+    <div class="summary"><i></i><i></i></div>
+  </div>
+</div>
+
+<style>
+  #trade-loading {
+    margin:32px 0; overflow:hidden; border:1px solid var(--line); border-radius:16px;
+    background:var(--panel); --fill:#302820;
+  }
+  .heading,.tabs,.summary {display:flex;align-items:center;gap:16px;padding:18px;border-bottom:1px solid var(--line)}
+  .heading {justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--gold);font:600 32px/1 var(--serif);letter-spacing:-.02em}
+  [role=status] {letter-spacing:normal;color:#ddc7ae;font:500 15px/1.4 'DM Sans Variable',sans-serif}
+  i {display:block;background:var(--fill);height:12px;border-radius:6px}
+  .tabs {height:88px}
+  .tabs i {width:min(40%,175px);height:18px}
+  .controls {display:grid;gap:12px;padding:14px 16px}
+  .guide {display:flex;gap:8px}
+  .guide i {height:28px;width:min(17%,110px)}
+  .search {height:44px;padding:14px;background:#211c17;border:1px solid var(--line);border-radius:8px}
+  .search i {width:125px}
+  .filters {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:960px}
+  .filters i {height:38px}
+  .count {width:90px;margin:8px 0}
+  .skeleton-grid {
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));
+    height:min(70vh,640px);align-content:start;overflow:hidden;gap:10px;padding:12px;background:#100e0d;
+  }
+  .card {display:grid;gap:10px;padding:8px;border:1px solid #413429;border-radius:12px;background:var(--panel)}
+  .art {
+    position:relative;overflow:hidden;aspect-ratio:5/7;display:grid;place-items:center;
+    background:#241e19;border-radius:8px;color:#70563f;font:36px/1 var(--serif);
+  }
+  .art::before {content:'';position:absolute;inset:7px;border:1px solid #3a3027;border-radius:5px}
+  .card i:nth-of-type(1) {width:55%}
+  .card i:nth-of-type(2) {height:16px;width:90%}
+  .card i:nth-of-type(3) {width:70%}
+  .card i:nth-of-type(4) {width:45%}
+  .card i:nth-of-type(5) {width:80%}
+  .card i:last-child {height:40px;margin-top:12px}
+  .summary {height:170px;border:0}
+  .summary i {width:min(40%,220px);height:40px}
+  @media(prefers-reduced-motion:no-preference) {
+    .art::after {
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(110deg,transparent 15%,#f4c1891c 50%,transparent 85%);
+      animation:shine 2s ease-in-out infinite;
+    }
+    i {animation:pulse 2s ease-in-out infinite}
+  }
+  @keyframes shine {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  @keyframes pulse {50%{background:#45372b}}
+  @media(max-width:900px) {
+    .filters {grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media(max-width:640px) {
+    #trade-loading {margin-top:8px}
+    .heading {padding:10px 12px;font-size:21px}
+    [role=status] {font-size:13px}
+    .controls {padding:10px;gap:9px}
+    .filters i {height:44px}
+    .skeleton-grid {height:65svh}
+    .guide {display:none}
+    .summary {height:92px}
+  }
+  @media(max-width:540px) {
+    .skeleton-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}
+    .card {padding:5px}
+  }
+</style>

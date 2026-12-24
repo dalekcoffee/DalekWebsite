@@ -6,11 +6,11 @@ import { tradeTools } from "./tradeTools.js"
  * or a local file). The mount div is optional: without it the widget is inserted right after the script tag.
  * data-title (optional, text only, 40 characters at most) is the title on the pick sheet.
  *
- * It reads the same published list as the Inventory embed, but shows no store at all: only the copies on hand and
- * the TCGplayer market price (used as a trade value). Visitors tick cards and print or download a 4 x 6 pick sheet.
+ * Available stock is picked by printing and condition. Only a matching market price is a trade value.
+ * Played stock can have a Near Mint reference price. Store offers are never used for trades.
  * When the list also has a `need` part (the cards still missing from the master set), a second tab "Cards I Am Looking For"
  * lets visitors pick cards they bring (up to 4 each); the bar and the sheet then compare both sides by market value.
- * Read only: the only network calls are one GET of the list and the card art. No cookies, no storage, no forms.
+ * Read only: the only network calls are one GET of the list and the card art. Personal picks are saved locally.
  * Data text only ever goes in through textContent / createTextNode; the static shell is the only markup string.
  */
 (function () {
@@ -20,6 +20,8 @@ import { tradeTools } from "./tradeTools.js"
   var PAGE = 24;
   var MAX_CARDS = 5000;
   var BRING_MAX = 4;
+  var CONDITIONS = { NM: 'Near Mint', LP: 'Lightly Played', MP: 'Moderately Played', HP: 'Heavily Played', DMG: 'Damaged' };
+  var GRADES = Object.keys(CONDITIONS);
   var OFFER_ONLY = ['SP', 'SSP', 'TSP', 'SSS'];
   var TIMEOUT = 10000;
   var RETRY = [15, 30, 60, 120, 300];
@@ -64,6 +66,7 @@ import { tradeTools } from "./tradeTools.js"
 .dct-out-s{margin:0 0 14px;font-size:13px;color:#c9bcae}
 .dct-tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .dct-tb .dct-q{grid-column:1/-1}
+@media(min-width:1000px){.dct-tb.dct-has-conditions{grid-template-columns:repeat(3,1fr) 1.6fr 1.9fr}}
 .dct input,.dct select,.dct button{font-family:'DM Sans Variable',sans-serif;color:#f7ecdc;margin:0}
 .dct input,.dct select{width:100%;min-width:0;background:var(--bg2);border:1px solid var(--b1);padding:10px;font-size:16px;line-height:1.2}
 .dct input::placeholder{color:rgba(255,255,255,.4)}
@@ -83,6 +86,8 @@ import { tradeTools } from "./tradeTools.js"
 .dct-tg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:#c9bcae}
 .dct-r{border:1px solid var(--gold);color:#f7ecdc;padding:0 4px;font-weight:700;font-size:12px}
 .dct-n{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.dct-condition{display:block;font:600 13px/1.3 'DM Sans Variable',sans-serif;letter-spacing:normal;color:#a6eac4}
+.dct-condition.played{color:#f5c17f}
 .dct-oh{font-size:13px;color:#c9bcae}
 .dct-pr{font-size:13px;color:#f7ecdc}
 .dct-sp{display:grid;grid-template-columns:36px 1fr 36px;align-items:stretch;margin-top:auto;border:1px solid var(--b1)}
@@ -267,21 +272,30 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     return /\/Trade\/(index\.html)?$/.test(p) || location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1';
   }
 
+  function validPrice(cents) {
+    return Number.isInteger(cents) && cents >= 1 && cents <= 10000000 ? cents : null;
+  }
   // Rebuild the list from allowed fields only; anything unexpected (stores included) is dropped.
   function clean(data, key) {
     var out = [], seen = {};
+    var played = key === 'played';
     var list = data && Array.isArray(data[key]) ? data[key] : [];
     for (var i = 0; i < list.length && out.length < MAX_CARDS; i++) {
       var c = list[i];
       if (!c || typeof c.code !== 'string' || !/^[A-Z0-9-]{3,31}$/.test(c.code) || typeof c.name !== 'string') continue;
-      if (seen[c.code]) continue;
+      if (played && GRADES.indexOf(c.condition) < 1) continue;
+      var condition = played ? c.condition : key === 'cards' ? 'NM' : '';
+      // Keep old pick links and browser storage valid. A dot cannot occur in a card code.
+      var id = played ? c.code + '.' + condition : c.code;
+      if (seen[id]) continue;
       var name = plain(c.name).slice(0, 120);
       if (!name) continue;
-      seen[c.code] = 1;
+      seen[id] = 1;
       var dash = c.code.indexOf('-');
       var cnt = c.count;
-      var mk = c.market;
       out.push({
+        id: id,
+        condition: condition,
         code: c.code,
         key: norm(c.code),
         num: dash >= 0 ? norm(c.code.slice(dash + 1)) : '',
@@ -290,8 +304,9 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         rarity: typeof c.rarity === 'string' && /^[A-Z]{1,5}$/.test(c.rarity) ? c.rarity : '',
         colour: Object.prototype.hasOwnProperty.call(COLOURS, c.colour) ? c.colour : '',
         set: typeof c.set === 'string' && /^[A-Z0-9]{2,10}$/.test(c.set) ? c.set : '',
-        count: typeof cnt === 'number' && Math.floor(cnt) === cnt && cnt >= 1 && cnt <= 999 ? cnt : 1,
-        market: typeof mk === 'number' && Math.floor(mk) === mk && mk >= 1 && mk <= 10000000 ? mk : null
+        count: Number.isInteger(cnt) && cnt >= 1 && cnt <= 999 ? cnt : null,
+        market: played ? null : validPrice(c.market),
+        marketNm: played ? validPrice(c.marketNm) : null
       });
     }
     return out;
@@ -306,6 +321,11 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
   }
   function rarityRank(r) { return !r ? -2 : Object.prototype.hasOwnProperty.call(TIER, r) ? TIER[r] : -1; }
 
+  function stockText(c) { return 'On hand: ' + (c.count ?? 'unknown'); }
+  function accessibleName(c) { return c.condition ? c.name + ', ' + CONDITIONS[c.condition] : c.name; }
+  function conditionLabel(c) {
+    return el('span', 'dct-condition' + (c.condition === 'NM' ? '' : ' played'), c.condition + ' · ' + CONDITIONS[c.condition]);
+  }
   function priceText(c) { return c.market ? 'TCGplayer market ' + money(c.market) : NO_PRICE; }
   function rowPrice(r) { return r.market ? 'TCGplayer market ' + money(r.market) + (r.qty > 1 ? ' each' : '') : NO_PRICE; }
 
@@ -342,8 +362,11 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     });
     return { picked: picked, total: total, nomkt: nomkt };
   }
-  function totalLine(t) { return 'TCGplayer market total ' + money(t.total); }
-  function noteLine(t) { return t.nomkt ? plural(t.nomkt, 'card', 'cards') + ' without a market price counted as $0.00' : ''; }
+  function totalLine(t) {
+    if (t.picked && t.nomkt === t.picked) return 'Unpriced';
+    return (t.nomkt ? 'Priced cards only ' : 'TCGplayer market total ') + money(t.total);
+  }
+  function noteLine(n) { return n ? plural(n, 'unpriced card', 'unpriced cards') + ' excluded from totals' : ''; }
   var SHEET_FOOT = 'Prices are TCGplayer market prices.';
 
   // Positive means the visitor receives more value than they give.
@@ -377,7 +400,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
   function sheetModel(take, bring, cash) {
     var tt = totals(take), bt = totals(bring);
     if (!bring.length && !cash) {
-      return { plain: true, tt: tt, picked: tt.picked, note: noteLine(tt), items: take.map(function (r) { return { k: 'row', r: r }; }) };
+      return { plain: true, tt: tt, picked: tt.picked, note: noteLine(tt.nomkt), items: take.map(function (r) { return { k: 'row', r: r }; }) };
     }
     var items = [];
     [['You take', take, tt], ['You bring', bring, bt]].forEach(function (s) {
@@ -389,7 +412,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     if (cash) items.push({ k: 'tot', text: 'You offer ' + money(cash) + ' cash · Total with cards ' + money(bt.total + cash) });
     if (take.length) items.push({ k: 'diff', text: balance(tt, bt, cash).text });
     var nom = tt.nomkt + bt.nomkt;
-    return { plain: false, picked: tt.picked + bt.picked, note: nom ? plural(nom, 'card', 'cards') + ' without a market price counted as $0.00' : '', items: items };
+    return { plain: false, picked: tt.picked + bt.picked, note: noteLine(nom), items: items };
   }
 
   // Print: one real-layout document in a new window. Rows that do not fit go on further pages (measured, not guessed).
@@ -430,7 +453,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       row.appendChild(pe('span', 'tick', ''));
       row.appendChild(pe('span', 'q', '\u00d7' + r.qty));
       var nm = pe('div', 'nm', r.name);
-      nm.appendChild(pe('small', null, r.code));
+      nm.appendChild(pe('small', null, r.label));
       row.appendChild(nm);
       row.appendChild(pe('div', 'pr', rowPrice(r)));
       return row;
@@ -614,7 +637,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         it.nl.forEach(function (ln, i) { ctx.fillText(ln, nameX, ry + i * nameLH); });
         ctx.font = font(7.5, 'normal', MONO);
         ctx.fillStyle = '#444';
-        ctx.fillText(it.r.code, nameX, ry + it.nl.length * nameLH);
+        ctx.fillText(it.r.label, nameX, ry + it.nl.length * nameLH, nameW);
         ctx.fillStyle = '#000';
         ctx.font = font(7.5, 'bold', MONO);
         ctx.textAlign = 'right';
@@ -677,6 +700,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     hd.appendChild(h); hd.appendChild(stamp);
     frame.appendChild(hd);
 
+    var loading = document.getElementById('trade-loading');
+    function showLoading(active) {
+      if (!loading) return;
+      loading.hidden = !active;
+      frame.hidden = active;
+    }
     var msg = el('p', 'dct-msg', 'Loading the trade list...');
     msg.setAttribute('role', 'status');
     frame.appendChild(msg);
@@ -743,13 +772,16 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     function accept(data) {
       if (!data || typeof data !== 'object' || data.v !== 1 || !Array.isArray(data.cards)) return false;
       if (typeof data.at !== 'number' || !(data.at >= 0)) return false;
-      var list = clean(data, 'cards');
+      var list = clean(data, 'cards').concat(clean(data, 'played'));
+      // Stable sorts below keep the best condition first within a printing or rarity.
+      list.sort(function (a, b) { return GRADES.indexOf(a.condition) - GRADES.indexOf(b.condition); });
       // Keep the live feed's values and add owned parallels once per printing.
       var wanted = new Map();
       function include(card) {
         if (!showMissingCard(card)) return;
         var existing = wanted.get(card.code);
-        if (!existing) wanted.set(card.code, card);
+        // A wanted printing never inherits a stock condition or its reference price.
+        if (!existing) wanted.set(card.code, { ...card, id: card.code, condition: '', marketNm: null });
         else if (!existing.market && card.market) existing.market = card.market;
       }
       // Only the live missing list establishes master-set membership.
@@ -794,11 +826,13 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       var c = window.AbortController ? new AbortController() : null;
       ctrl = c;
       state = 'loading'; waiting = false;
+      showLoading(true);
       outS.textContent = 'Trying now...';
       var done = false;
       function finish(fn) {
         if (done || my !== gen) return;
         done = true;
+        showLoading(false);
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
         fn();
       }
@@ -929,9 +963,9 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       function setNote(text) { note.textContent = text; note.className = text ? 'dct-note' : 'dct-note dct-hide'; }
 
       function pickRows(kind) {
-        return (kind === 'bring' ? need : cards).filter(function (c) { return picks[kind][c.code] > 0; })
+        return (kind === 'bring' ? need : cards).filter(function (c) { return picks[kind][c.id] > 0; })
           .sort(function (a, b) { return cmpText(a.code, b.code) || cmp(a.code, b.code); })
-          .map(function (c) { return { code: c.code, name: c.name, qty: picks[kind][c.code], market: c.market, rarity: c.rarity }; });
+          .map(function (c) { return { ...c, qty: picks[kind][c.id], label: c.condition ? c.code + ' · ' + c.condition : c.code }; });
       }
       function requestColumn(title, rows, total, cash) {
         const column = el('div', 'request-side');
@@ -939,7 +973,9 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         const caption = el('div');
         caption.append(el('h3', null, title), el('span', null,
           plural(total.picked, 'card', 'cards') + (cash ? ' + cash' : '')));
-        heading.append(caption, el('strong', null, total.nomkt ? 'Partial · ' + money(total.total + cash) : money(total.total + cash)));
+        const unpriced = total.picked && total.nomkt === total.picked && !cash;
+        const amount = (total.nomkt ? 'Partial · ' : '') + money(total.total + cash);
+        heading.append(caption, el('strong', null, unpriced ? 'Unpriced' : amount));
         column.append(heading);
         if (cash) {
           const line = el('div', 'request-cash');
@@ -955,6 +991,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           const code = el('div', 'request-code', row.code);
           if (row.rarity) code.append(rarityPill(row.rarity));
           detail.append(code, el('strong', null, row.name));
+          if (row.condition) detail.append(conditionLabel(row));
           const value = el('div', 'request-value', row.market ? money(row.market * row.qty) : 'Unpriced');
           if (row.qty > 1 && row.market) value.append(el('span', null, money(row.market) + ' each'));
           item.append(art, detail, value);
@@ -982,8 +1019,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       }
 
       function sideLine(label, t) {
-        var s = label + ': ' + plural(t.picked, 'card', 'cards') + ' \u00b7 TCGplayer market ' + money(t.total);
-        if (t.nomkt) s += ' \u00b7 ' + t.nomkt + ' without a market price';
+        var s = label + ': ' + plural(t.picked, 'card', 'cards') + ' · ' + totalLine(t);
+        if (t.nomkt && t.nomkt < t.picked) s += ' · ' + t.nomkt + ' unpriced';
         return s;
       }
       function refreshBar() {
@@ -1074,10 +1111,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           cd.textContent = c.code;
           rr.replaceChildren(...(c.rarity ? [rarityPill(c.rarity)] : []));
           nm.textContent = c.name;
+          if (!bring) nm.appendChild(conditionLabel(c));
           setL.textContent = c.set ? 'Set: ' + c.set : ''; setL.className = c.set ? 'dct-zl' : 'dct-hide';
           colL.textContent = c.colour ? 'Colour: ' + c.colour : ''; colL.className = c.colour ? 'dct-zl' : 'dct-hide';
-          ohL.textContent = bring ? (c.masterNeeded ? 'Needed for my master sets' : 'Always looking for this card') : 'On hand: ' + c.count;
+          ohL.textContent = bring ? (c.masterNeeded ? 'Needed for my master sets' : 'Always looking for this card') : stockText(c);
           prL.textContent = priceText(c);
+          if (c.marketNm) prL.append(el('div', 'dct-oh', 'Near Mint market ' + money(c.marketNm) + ' (reference only)'));
           pos.textContent = (idx + 1) + ' of ' + list.length;
           qty();
           setBtn(prev, idx <= 0); setBtn(next, idx >= list.length - 1);
@@ -1086,8 +1125,8 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         function qty() {
           var c = cur.pane.list()[idx], n = cur.pane.qty(c);
           qn.textContent = String(n);
-          minus.setAttribute('aria-label', cur.pane.bring ? 'One fewer ' + c.name : 'Remove one ' + c.name);
-          plus.setAttribute('aria-label', cur.pane.bring ? 'You bring one more ' + c.name : 'Add one ' + c.name);
+          minus.setAttribute('aria-label', cur.pane.bring ? 'One fewer ' + c.name : 'Remove one ' + accessibleName(c));
+          plus.setAttribute('aria-label', cur.pane.bring ? 'You bring one more ' + c.name : 'Add one ' + accessibleName(c));
           setBtn(minus, n <= 0); setBtn(plus, n >= cur.pane.max(c));
         }
         function go(d) {
@@ -1166,7 +1205,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
       // One pane = a toolbar, a count line and a scrolling grid of tiles. kind 'take' = my trade list, 'bring' = cards I need.
       function makePane(kind, items, host) {
         var bring = kind === 'bring';
-        var max = function (c) { return bring ? BRING_MAX : c.count; };
+        var max = function (c) { return bring ? BRING_MAX : (c.count ?? 0); };
         var mine = picks[kind];
         var current = [], shown = 0;
         var deck = null; // inventory code -> copies the pasted deck needs
@@ -1196,6 +1235,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var q = el('input', 'dct-q'); q.type = 'search'; q.placeholder = 'Name or number';
         q.setAttribute('aria-label', 'Search name or card number'); q.autocomplete = 'off';
         var setSel = sel('Set', 'All sets'), raritySel = sel('Rarity', 'All rarities'), colourSel = sel('Colour', 'All colours');
+        var conditionSel = sel('Condition', 'All conditions');
+        if (!bring) GRADES.forEach(function (grade) {
+          if (items.some(c => c.condition === grade)) opt(conditionSel, grade, grade + ' · ' + CONDITIONS[grade]);
+        });
         var sortSel = el('select'); sortSel.setAttribute('aria-label', 'Sort');
         (bring ? SORTS_NEED : SORTS).forEach(function (x) { opt(sortSel, x[0], x[1]); });
         sortSel.value = bring ? 'low' : 'rarity';
@@ -1207,7 +1250,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           filters.setAttribute('aria-expanded', String(expanded));
           guide.classList.toggle('dct-expanded', expanded);
         });
-        tb.append(q, filters); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel); tb.appendChild(sortSel);
+        tb.append(q, filters); tb.appendChild(setSel); tb.appendChild(raritySel); tb.appendChild(colourSel);
+        if (conditionSel.options.length > 2) {
+          tb.classList.add('dct-has-conditions');
+          tb.appendChild(conditionSel);
+        }
+        tb.appendChild(sortSel);
         var controls = el('div', 'dct-controls');
         controls.append(tb);
         host.append(controls);
@@ -1262,7 +1310,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         COLOUR_ORDER.forEach(function (v) { if (cols[v]) opt(colourSel, v, v); });
 
         function refreshTile(t) {
-          var c = t.__c, n = mine[c.code] || 0;
+          var c = t.__c, n = mine[c.id] || 0;
           t.__qn.textContent = String(n);
           t.className = 'dct-t' + (n > 0 ? ' dct-on' : '');
           setBtn(t.__minus, n <= 0);
@@ -1272,9 +1320,10 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           var t = el('article', 'dct-t');
           t.__c = c;
           t.setAttribute('data-code', c.code);
+          if (!bring) t.dataset.condition = c.condition;
           if (c.colour) t.style.setProperty('--c', COLOURS[c.colour]);
           var a = el('div', 'dct-art');
-          var zb = el('button', 'dct-zb'); zb.type = 'button'; zb.setAttribute('aria-label', 'View ' + c.name + ' bigger');
+          var zb = el('button', 'dct-zb'); zb.type = 'button'; zb.setAttribute('aria-label', 'View ' + accessibleName(c) + ' bigger');
           zb.setAttribute('aria-haspopup', 'dialog');
           zb.appendChild(artImg(c.code));
           a.appendChild(zb);
@@ -1283,14 +1332,15 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           if (c.rarity) tg.appendChild(rarityPill(c.rarity));
           var sp = el('div', 'dct-sp');
           var minus = el('button', null, '\u2212'); minus.type = 'button'; minus.setAttribute('data-act', '-');
-          minus.setAttribute('aria-label', bring ? 'One fewer ' + c.name : 'Remove one ' + c.name);
+          minus.setAttribute('aria-label', bring ? 'One fewer ' + c.name : 'Remove one ' + accessibleName(c));
           var plus = el('button', null, '+'); plus.type = 'button'; plus.setAttribute('data-act', '+');
-          plus.setAttribute('aria-label', bring ? 'You bring one more ' + c.name : 'Add one ' + c.name);
+          plus.setAttribute('aria-label', bring ? 'You bring one more ' + c.name : 'Add one ' + accessibleName(c));
           var qn = el('span', 'dct-qn', '0'); qn.setAttribute('aria-live', 'polite');
           sp.appendChild(minus); sp.appendChild(qn); sp.appendChild(plus);
           t.appendChild(a); t.appendChild(tg);
           t.appendChild(el('div', 'dct-n', c.name));
-          if (bring) { if (c.set) t.appendChild(el('div', 'dct-oh', c.set)); } else t.appendChild(el('div', 'dct-oh', 'On hand: ' + c.count + (deck ? ' \u00b7 Deck: ' + deck.get(c.code) : '')));
+          if (!bring) t.appendChild(conditionLabel(c));
+          if (bring) { if (c.set) t.appendChild(el('div', 'dct-oh', c.set)); } else t.appendChild(el('div', 'dct-oh', stockText(c) + (deck ? ' \u00b7 Deck: ' + deck.get(c.code) : '')));
           t.appendChild(el('div', 'dct-pr', priceText(c)));
           t.appendChild(sp);
           t.__minus = minus; t.__plus = plus; t.__qn = qn;
@@ -1298,12 +1348,12 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           return t;
         }
 
-        function tileOf(code) { return grid.querySelector('[data-code="' + code + '"]'); }
+        function tileOf(c) { return Array.prototype.find.call(grid.children, t => t.__c === c); }
         // One stepper rule for the tile and the zoom view: change the pick, then refresh the tile and the bar.
         function change(c, delta) {
-          var n = Math.max(0, Math.min(max(c), (mine[c.code] || 0) + delta));
-          if (n) mine[c.code] = n; else delete mine[c.code];
-          var t = tileOf(c.code);
+          var n = Math.max(0, Math.min(max(c), (mine[c.id] || 0) + delta));
+          if (n) mine[c.id] = n; else delete mine[c.id];
+          var t = tileOf(c);
           if (t) refreshTile(t);
           setNote('');
           refreshBar();
@@ -1311,13 +1361,13 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         var pane = {
           bring: bring,
           list: function () { return current; },
-          qty: function (c) { return mine[c.code] || 0; },
+          qty: function (c) { return mine[c.id] || 0; },
           max: max,
           change: change,
           // The art button of a card, adding more tiles first when it is further down the list than what is built.
           artBtn: function (c) {
-            var t = tileOf(c.code);
-            while (!t && shown < current.length) { fill(); t = tileOf(c.code); }
+            var t = tileOf(c);
+            while (!t && shown < current.length) { fill(); t = tileOf(c); }
             if (t) { try { t.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
             return t ? t.querySelector('.dct-zb') : null;
           }
@@ -1390,11 +1440,13 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           }
           syncRarities();
           var se = setSel.value, ra = selected.size, co = colourSel.value;
-          var active = Number(!!se) + ra + Number(!!co);
+          var grade = conditionSel.value;
+          var active = Number(!!se) + ra + Number(!!co) + Number(!!grade);
           filters.textContent = active ? 'Filters (' + active + ')' : 'Filters';
           var list = items.filter(function (c) {
             if (masterOnly && !c.masterNeeded) return false;
             if (deck && !deck.has(c.code)) return false;
+            if (grade && grade !== c.condition) return false;
             if (se && c.set !== se) return false;
             if (ra && !selected.has(c.rarity)) return false;
             if (co && c.colour !== co) return false;
@@ -1402,18 +1454,23 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           });
           list.sort(sorter(sortSel.value));
           count.textContent = list.length + ' of ' + items.length + ' cards';
-          clear.className = 'dct-clr' + (masterOnly || deck || text || se || ra || co ? '' : ' dct-hide');
+          clear.className = 'dct-clr' + (masterOnly || deck || text || se || ra || co || grade ? '' : ' dct-hide');
           while (grid.firstChild) grid.removeChild(grid.firstChild);
           current = list; shown = 0; box.scrollTop = 0;
           fill();
           box.className = 'dct-sc' + (list.length ? '' : ' dct-hide');
-          empty.textContent = deck && !text && !se && !ra && !co ? 'None of the cards in this deck are available right now.' : 'No card matches. Clear the filters to see everything.';
+          empty.textContent = deck && !text && !se && !ra && !co && !grade ? 'None of the cards in this deck are available right now.' : 'No card matches. Clear the filters to see everything.';
           empty.className = 'dct-msg' + (list.length ? ' dct-hide' : '');
           refreshBar();
         }
         q.addEventListener('input', render);
         [setSel, colourSel, sortSel].forEach(function (n) { n.addEventListener('change', render); });
+        conditionSel.addEventListener('change', function () {
+          render();
+          if (deck) tools.summarize();
+        });
         clear.addEventListener('click', function () {
+          conditionSel.value = '';
           masterOnly = false;
           q.value = ''; setSel.value = ''; selected.clear(); colourSel.value = '';
           if (deck) { deck = null; tools.clearDeck(); }
@@ -1425,7 +1482,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
           deck = map;
           render();
         }
-        return { render: render, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
+        return { render: render, condition: () => conditionSel.value, setDeck: setDeck, clearAll: function () { Array.prototype.forEach.call(grid.children, refreshTile); }, refresh: function () { Array.prototype.forEach.call(grid.children, refreshTile); } };
       }
 
       if (!shared) panes.take = makePane('take', cards, takeHost);
@@ -1492,7 +1549,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
         });
       });
 
-      const tools = tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, refresh() {
+      const tools = tradeTools({listWrap, bar, cards, need, picks, BRING_MAX, rarityRank, RARITIES, el, pickRows, condition: () => panes.take.condition(), refresh() {
         Object.values(panes).forEach(pane => pane.refresh());
         refreshBar();
       }, filterDeck(map) {
@@ -1531,6 +1588,7 @@ html,body{margin:0;padding:0;background:#fff;color:#000;font:9pt/1.25 Arial,Helv
     }
 
     if (!SRC || !srcOk(SRC)) {
+      showLoading(false);
       msg.textContent = 'The trade list is not set up yet.';
       return;
     }
