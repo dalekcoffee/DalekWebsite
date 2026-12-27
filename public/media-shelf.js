@@ -429,7 +429,7 @@
         '<button type="button" disabled aria-controls="dks-np-body" class="dks-np-head" id="dks-np-head">' +
           '<span class="dks-np-left">' +
             '<span class="dks-np-dot"></span>' +
-            '<span class="dks-np-label" id="dks-np-label">Nothing Playing</span>' +
+            '<span class="dks-np-label" id="dks-np-label">Checking…</span>' +
             '<span class="dks-np-sub dks-hide" id="dks-np-sub"></span>' +
           '</span>' +
           '<span class="dks-np-chev dks-hide" id="dks-np-chev">▾</span>' +
@@ -505,6 +505,24 @@
   };
   var liveRenderedKey = null;
 
+  /* The idle row reads "Checking…" until the first check settles, because
+     "Nothing Playing" is not yet known to be true: either Discord resolved as
+     offline, or it resolved and both first polls came back (in any way). Latched,
+     so later polls never go back to "Checking…". */
+  var firstCheck = {
+    presence: MOCK,
+    music: false,
+    video: !VIDEO_ENABLED || (!MOCK && !N8N_MEDIA_FEED_WEBHOOK),
+    done: false
+  };
+  function firstCheckDone() {
+    if (!firstCheck.done) {
+      firstCheck.done = firstCheck.presence &&
+        (liveState.discordOffline || (firstCheck.music && firstCheck.video));
+    }
+    return firstCheck.done;
+  }
+
   el('dks-np-head').addEventListener('click', function () {
     if (el('dks-np').classList.contains('idle')) return;
     npOpen = !npOpen;
@@ -514,7 +532,8 @@
   function refreshPresence() {
     if (MOCK) return;
     discordPresence().then(function (off) {
-      if (off !== liveState.discordOffline) {
+      if (off !== liveState.discordOffline || !firstCheck.presence) {
+        firstCheck.presence = true;
         liveState.discordOffline = off;
         updateLiveStrip();
       }
@@ -540,7 +559,7 @@
     el('dks-np-head').setAttribute('aria-expanded', String(!!mode && npOpen));
     if (!mode) {
       np.classList.add('idle');
-      el('dks-np-label').textContent = 'Nothing Playing';
+      el('dks-np-label').textContent = firstCheckDone() ? 'Nothing Playing' : 'Checking…';
       sub.classList.add('dks-hide');
       chev.classList.add('dks-hide');
       body.classList.remove('open');
@@ -559,6 +578,7 @@
   }
 
   function updateLiveStrip() {
+    firstCheckDone(); /* latch even while something is live */
     var mode = currentLiveMode();
     syncNpChrome();
     if (!mode) { liveRenderedKey = null; return; }
@@ -609,6 +629,7 @@
     }, delay !== undefined ? delay : NP_INTERVAL);
   }
   function applyMusicNP(d) {
+    firstCheck.music = true;
     var track = (d && d.playing) ? d.track : null;
     var key = (track && track.track_metadata)
       ? track.track_metadata.track_name + '||' + track.track_metadata.artist_name
@@ -628,8 +649,11 @@
         scheduleNextPoll();
         return r.json();
       })
-      .then(function (d) { if (d) applyMusicNP(d); })
-      .catch(function () { scheduleNextPoll(); });
+      .then(function (d) {
+        if (d) applyMusicNP(d);
+        else { firstCheck.music = true; updateLiveStrip(); }
+      })
+      .catch(function () { scheduleNextPoll(); firstCheck.music = true; updateLiveStrip(); });
   }
 
   /* ── Now-watching poll (30 s; server caches 20 s) ──────────────────────────
@@ -648,6 +672,7 @@
     }, delay !== undefined ? delay : NW_INTERVAL);
   }
   function applyVideoNW(d) {
+    firstCheck.video = true;
     var active = !!(d && d.watching);
     liveState.video.active = active;
     liveState.video.data = active ? d : null;
@@ -666,8 +691,11 @@
         scheduleNextNWPoll();
         return r.json();
       })
-      .then(function (d) { if (d) applyVideoNW(d); })
-      .catch(function () { scheduleNextNWPoll(); });
+      .then(function (d) {
+        if (d) applyVideoNW(d);
+        else { firstCheck.video = true; updateLiveStrip(); }
+      })
+      .catch(function () { scheduleNextNWPoll(); firstCheck.video = true; updateLiveStrip(); });
   }
 
   document.addEventListener('visibilitychange', function () {
@@ -725,11 +753,43 @@
 
     entry.appendChild(row); entry.appendChild(btns);
     var coverInfo = getCoverInfo(t);
-    setTimeout(function () { loadCoverArt(img, artist, name, album, coverInfo); }, idx * 80);
+    /* The stagger spares the lookup APIs; a direct URL needs no lookup. */
+    function loadArt() { loadCoverArt(img, artist, name, album, coverInfo); }
+    if (coverInfo && coverInfo.type === 'direct') loadArt();
+    else setTimeout(loadArt, idx * 80);
     return entry;
   }
 
+  var shownMusic = ''; /* range + tracks currently in the list */
+  function musicSignature(tracks, range) { return range + JSON.stringify(tracks); }
+
+  /* ─── Last good Top listens, kept across visits ──────────────────────────
+   * The webhook can take many seconds, so the stored copy renders first and the
+   * fetch refreshes it. Storage may be blocked, full or hand-edited: every
+   * access is guarded and the content is treated as untrusted. */
+  var STORE_PREFIX = 'dks-top:';
+  var STORE_MAX_AGE = 30 * 86400000;
+  function readStored(range) {
+    try {
+      var s = JSON.parse(window.localStorage.getItem(STORE_PREFIX + range));
+      if (!s || typeof s.at !== 'number' || !Array.isArray(s.tracks) || !s.tracks.length) return null;
+      var now = new Date(), at = new Date(s.at);
+      if (!(now - at < STORE_MAX_AGE)) return null;
+      /* last month's "Month" and last year's "Year" are the wrong list */
+      if (range !== 'all_time' && at.getUTCFullYear() !== now.getUTCFullYear()) return null;
+      if (range === 'this_month' && at.getUTCMonth() !== now.getUTCMonth()) return null;
+      var ok = s.tracks.every(function (t) { return !!t && typeof t === 'object' && !Array.isArray(t); });
+      return ok ? s.tracks : null;
+    } catch (e) { return null; }
+  }
+  function writeStored(range, tracks) {
+    try {
+      window.localStorage.setItem(STORE_PREFIX + range, JSON.stringify({ at: Date.now(), tracks: tracks }));
+    } catch (e) {}
+  }
+
   function renderMusic(tracks, range) {
+    shownMusic = musicSignature(tracks, range);
     var list = el('dks-list');
     list.innerHTML = '';
     if (!tracks || !tracks.length) {
@@ -748,6 +808,10 @@
     if (dataCache[range]) { renderMusic(dataCache[range], range); return; }
     if (MOCK) { dataCache[range] = mockTracks(range); renderMusic(dataCache[range], range); return; }
 
+    var stored = readStored(range);
+    if (stored) renderMusic(stored, range);
+    else renderListPlaceholders(); /* not the previous tab's songs */
+
     var url = N8N_STATS_WEBHOOK
       ? N8N_STATS_WEBHOOK + '?range=' + encodeURIComponent(range) + '&t=' + Date.now()
       : 'https://api.listenbrainz.org/1/stats/user/' + LB_USER + '/recordings?range=' + range + '&count=10';
@@ -756,8 +820,12 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
         var tracks = d.tracks || (d.payload && d.payload.recordings) || [];
+        var empty = !tracks || !tracks.length;
+        if (empty && stored) return; /* keep the stored copy on screen */
         dataCache[range] = tracks;
-        if (range === currentRange) renderMusic(tracks, range);
+        if (!empty) writeStored(range, tracks);
+        /* unchanged rows are left alone, so an open one stays open */
+        if (range === currentRange && musicSignature(tracks, range) !== shownMusic) renderMusic(tracks, range);
       })
       .catch(function () {});
   }

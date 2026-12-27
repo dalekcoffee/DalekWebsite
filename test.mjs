@@ -145,4 +145,42 @@ assert.equal(await p.locator('article:visible').count(),0)
 }
 }
 }
+// Live (non-mock) loading states, with the outside services stubbed.
+{
+const p=await browser.newPage()
+p.on('pageerror',err=>{throw err})
+await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort())
+const json=(r,body,status=200)=>r.fulfill({status,contentType:'application/json',headers:{'Access-Control-Allow-Origin':'*'},body:JSON.stringify(body)})
+const track={track_metadata:{track_name:'Sample Song',artist_name:'Sample Artist'},listen_count:3}
+let music='hold',playing=true,held=[]
+const answer=r=>json(r,r.request().url().includes('range=now_playing')?{playing,track:playing?track:null}:{tracks:[track]})
+await p.route('https://api.lanyard.rest/**',r=>json(r,{data:{discord_status:'online',activities:[]}}))
+await p.route('https://n8n.bakalabs.dev/webhook/media-feed*',r=>json(r,{watching:false,entries:[]}))
+await p.route('https://n8n.bakalabs.dev/webhook/f84033fe-*',r=>music==='hold'?held.push(r):music==='fail'?json(r,{},500):answer(r))
+const label=p.locator('#dks-np-label'),rows=p.locator('#dks-list .dks-row-title')
+const labelIs=text=>p.waitForFunction(t=>document.querySelector('#dks-np-label')?.textContent===t,text,{timeout:5000})
+const watched=p.waitForResponse(r=>r.url().includes('media-feed?range=now'))
+await p.goto(base)
+await (await watched).finished()
+assert.equal(await label.textContent(),'Checking…')
+assert(await p.locator('#dks-np-head').isDisabled())
+music='ok'
+await Promise.all(held.splice(0).map(answer))
+await labelIs('Now Playing')
+await rows.filter({hasText:'Sample Song'}).waitFor({timeout:5000})
+music='hold'
+await p.reload()
+await rows.filter({hasText:'Sample Song'}).waitFor({timeout:3000})
+music='fail';held=[]
+const failed=p.waitForResponse(r=>r.url().includes('range=this_year'))
+await p.reload()
+await (await failed).finished()
+await labelIs('Nothing Playing')
+assert.equal(await rows.first().textContent(),'Sample Song')
+music='ok';playing=false
+await p.reload()
+await labelIs('Nothing Playing')
+assert(await p.locator('#dks-np-head').isDisabled())
+await p.close()
+}
 }finally{await browser.close()}
