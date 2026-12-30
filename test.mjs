@@ -47,7 +47,7 @@ assert.match(await spoiler.getAttribute('class'),/revealed/)
 await p.evaluate(()=>sessionStorage.clear())
 for(const path of ['','?view=profile','stash/','about/','links/','projects/','trading/']){
 await p.goto(base+path)
-assert.equal(await p.locator('nav a[href="/trading/"]').count(),1)
+assert.equal(await p.locator('nav a[href="/trading/"]').count(),0)
 assert.equal(await p.locator('#dc-trade').count(),path==='trading/'?1:0)
 assert.equal(await p.locator("header a[href*=twitch]").count(),0)
 assert(await p.locator(".atmosphere").isHidden())
